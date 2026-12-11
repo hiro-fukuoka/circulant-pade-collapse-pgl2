@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 formalization, or verification suite, please cite it as below."
+type: software
+title: "Exact PGL2-Flat Foliations of Circulant and Toeplitz Affine Layers and Zero-Key-Guess 3.0-Round Key Recovery in GF(2^n)-Inversion S-Boxes"
+authors:
+  - family-names: "Fukuoka"
+    given-names: "Hironori"
+    affiliation: "Terasu, Ltd."
+version: "1.0.0"
+date-released: "2026-12-12"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/hiro-fukuoka/circulant-pade-collapse-pgl2"
+keywords:
+  - AES
+  - SM4
+  - CLEFIA
+  - ARIA
+  - Camellia
+  - S-box
+  - cross-ratio
+  - PGL2
+  - circulant matrix
+  - Toeplitz matrix
+  - Pade approximation
+  - Lean 4

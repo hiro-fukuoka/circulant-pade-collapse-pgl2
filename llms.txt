@@ -1,0 +1,27 @@
+# Exact PGL2-Flat Foliations of Circulant and Toeplitz Affine Layers and Zero-Key-Guess 3.0-Round Key Recovery in GF(2^n)-Inversion S-Boxes
+
+> Machine-checked algebraic and geometric classification of the Addition-Multiplication Boundary (AMB) in GF(2^n)-inversion S-boxes (AES, SM4, Camellia, ARIA, CLEFIA), proving universal circulant and Toeplitz Pade collapse (Circulant < Toeplitz < GL_n), the exact 4^d law, key-invariant 2.0R/2.5R pole-zero factorization, full 128-bit 3.0R zero-key-guess key recovery (100% on AES vs. 0% on non-circulant S* and AES-3bit), sharp 2-bit vs. 3-bit perturbation phase transitions, and sparse 8-XOR non-circulant optimality in standalone Lean 4.36.0 (zero Mathlib, zero sorry) alongside zero-dependency Python 3 and C99 verifiers.
+
+## Core Manuscript & Metadata
+- [README.md](README.md): Overview, three-tier Pade hierarchy, 3.0R 100% vs. 0% benchmark table, standard-cipher audit table, quickstart verification, certification boundary, and AI-use disclosure.
+- [AGENTS.md](AGENTS.md): Repository layout, verification hierarchy, reproducibility commands, and automated-agent editing rules.
+- [paper/main.tex](paper/main.tex): Full Springer LLNCS LaTeX source (with `\ifeprint` toggle for IACR ePrint vs. double-blind submission).
+- [paper/references.bib](paper/references.bib): Primary-verified BibTeX bibliography.
+- [paper/main.pdf](paper/main.pdf): Compiled IACR ePrint full-version PDF.
+- [CITATION.cff](CITATION.cff): Machine-readable citation metadata.
+- [LICENSE](LICENSE): Dual license (MIT for code/proofs, CC-BY-4.0 for manuscript/docs).
+
+## Formal Proofs (Standalone Lean 4.36.0, Zero Mathlib, Zero sorry)
+- [lean-toolchain](lean-toolchain), [lakefile.toml](lakefile.toml), [lake-manifest.json](lake-manifest.json): Pinned `leanprover/lean4:v4.36.0` with zero-dependency `lake build` support.
+- [lean/F2LinAlg8.lean](lean/F2LinAlg8.lean): 7 foundation lemmas linking computational Gaussian rank `f2RankBit` to exact F2-kernel cardinality.
+- [lean/TrackJ_PGL2_PhaseTransition.lean](lean/TrackJ_PGL2_PhaseTransition.lean): 19 core theorems (`J1`-`J18`) covering PGL2 closure, flat-coset cross-ratio conservation, universal all-n circulant Pade collapse, exact 4^d band ratios, AES/SM4/ARIA/Camellia S-boxes, 2.0R/2.5R conjugacy, and sparse 8-XOR `M*`.
+- [lean/TrackJ_MinimalNonCirculantClosure.lean](lean/TrackJ_MinimalNonCirculantClosure.lean): 4 sharp perturbation-boundary theorems (`J19`-`J22`): 0/2,016 2-bit impossibility ceiling, 3-bit single-affine phase transition, 2-bit symmetric double-affine zero-leakage, and >47x / >145x leaf CR reduction counts.
+
+## Zero-Dependency Computational Verifiers
+- [verification/verify_algebra_and_standards.py](verification/verify_algebra_and_standards.py): Full algebraic, 66-irreducible, 5-standard (AES, SM4, Camellia s1-s4, ARIA S2, CLEFIA S1 256/256), random GL_8(F_2), double-affine, perturbation, and M* verifier (`python3 -B -W error -O`).
+- [verification/verify_multiround_recovery.py](verification/verify_multiround_recovery.py): Exhaustive 255-key punctured weight certification (`u = D^-1`) and 2.0R/2.5R 256-CP deterministic recovery verifier.
+- [verification/cr_exact_engine.c](verification/cr_exact_engine.c): Exact O(256^3) C99 cross-ratio engine over all 174,792,640 quadruples (1.0R-3.0R + N=500 random bijections).
+- [verification/verify_toeplitz_and_blocks.c](verification/verify_toeplitz_and_blocks.c): Exhaustive C99 verifier for Theorem 5 & Proposition 5 (n=4..8 binary Toeplitz matrices and 24,576 invertible 2x2 block-circulants).
+- [verification/verify_3r_full128_attack.c](verification/verify_3r_full128_attack.c): End-to-end C99 verifier for Theorem 7 & Table 2 (full 128-bit 3.0R AES zero-key-guess key recovery, 320/320 vs. 0/320, plus AES decryption dual).
+- [verify_all.sh](verify_all.sh) and [verify_all.ps1](verify_all.ps1): End-to-end verification scripts.
+- [SHA256SUMS.txt](SHA256SUMS.txt): SHA-256 checksum manifest.

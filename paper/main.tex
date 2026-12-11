@@ -1,0 +1,667 @@
+% =========================================================================
+% Submission Mode Toggle (IACR Standard Workflow)
+%   \eprinttrue  : IACR Cryptology ePrint full version (author names,
+%                  affiliations, page numbers, AI-Use Disclosure, repo URL)
+%   \eprintfalse : Double-blind IACR conference submission
+%                  (CRYPTO / EUROCRYPT / ASIACRYPT / FSE)
+% =========================================================================
+\newif\ifeprint
+\eprinttrue
+
+% =========================================================================
+% Author / Affiliation / Artifact Repository Metadata
+% =========================================================================
+\newcommand{\AuthorLegalName}{Hironori FUKUOKA}
+\newcommand{\AuthorRunning}{H. Fukuoka}
+\newcommand{\AuthorAffiliation}{Terasu, Ltd.}
+\newcommand{\RepoURL}{https://github.com/hiro-fukuoka/circulant-pade-collapse-pgl2}
+
+\RequirePackage{amsmath}
+\documentclass[runningheads]{llncs}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdftitle={Exact PGL2-Flat Foliations of Circulant and Toeplitz Affine Layers and Zero-Key-Guess 3.0-Round Key Recovery in GF(2\textasciicircum n)-Inversion S-Boxes}]{hyperref}
+\ifeprint
+  \hypersetup{pdfauthor={Hironori FUKUOKA}}
+\else
+  \hypersetup{pdfauthor={Anonymous}}
+\fi
+
+\ifeprint
+  \pagestyle{plain} % IACR ePrint best practice: visible page numbers
+\fi
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\GF}{\mathrm{GF}}
+\newcommand{\PGL}{\mathrm{PGL}}
+\newcommand{\PGammaL}{\mathrm{P}\Gamma\mathrm{L}}
+\newcommand{\GL}{\mathrm{GL}}
+\newcommand{\AGL}{\mathrm{AGL}}
+\newcommand{\Circ}{\mathrm{Circ}}
+\newcommand{\CR}{\mathrm{CR}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\rflat}{r_{\mathrm{flat}}}
+\newcommand{\rflatG}{r_{\mathrm{flat}}^{\Gamma}}
+\newcommand{\dPade}{d_{\mathrm{Pad\acute{e}}}}
+\newcommand{\inv}{\mathrm{inv}}
+\newcommand{\hex}[1]{\texttt{0x#1}}
+
+\begin{document}
+
+\title{Exact \texorpdfstring{$\PGL_2$}{PGL2}-Flat Foliations of Circulant and Toeplitz Affine Layers and Zero-Key-Guess 3.0-Round Key Recovery in \texorpdfstring{$\GF(2^n)$}{GF(2\textasciicircum n)}-Inversion S-Boxes}
+\titlerunning{Exact \texorpdfstring{$\PGL_2$}{PGL2}-Flat Foliations and 3.0R AES Key Recovery}
+
+\ifeprint
+  \author{\AuthorLegalName}
+  \authorrunning{\AuthorRunning}
+  \institute{\AuthorAffiliation \\ \url{\RepoURL}}
+\else
+  \author{Anonymous Author(s)}
+  \authorrunning{Anonymous}
+  \institute{Submission for Double-Blind Review}
+\fi
+
+\maketitle
+
+\begin{abstract}
+Inversion-based S-boxes over $\GF(2^n) = \F_2[x]/(P(x))$ compose totalized inversion $\inv(x) = x^{2^n-2}$ ($0 \mapsto 0$) with an invertible $\F_2$-affine layer $A(y) = M y \oplus c$. Additive $\F_2$-linearity ($M$) and multiplicative scaling ($M_\alpha$) meet along an exact algebraic contact surface---the \emph{Addition--Multiplication Boundary (AMB)}---given by $K_\alpha = \ker(M - M_\alpha)$: on every coset $v \oplus K_\alpha$ (preimage leaf $X_v = \inv(v \oplus K_\alpha)$, never $\F_2$-affine for AES or SM4), $A \circ \inv$ collapses locally to a M\"obius map preserving $100\%$ of off-pole cross-ratios. Quantified by $(\rflat^{(P)}(M), \rflat^{\Gamma,(P)}(M))$, this locus obeys inversion duality ($M \leftrightarrow M^{-1}$), bi-invariance, a Frobenius trap ($\rflat(\sigma)=n-1, \rflatG(\sigma)=0$), and strict separation from $\AGL_n(\F_2)$ invariants and subspace trails.
+
+Our main results establish:
+(1)~\textbf{Circulant \& Toeplitz Pad\'e Collapse:} for all $n \ge 2$ and irreducible $P(x)$, binary circulants satisfy the $P(x)$-independent identity $\rflat^{(P)}(C) = \dPade(C) \le \lfloor n/2 \rfloor$ and exact $4^d$ law ($n=2^m$), while every invertible binary \emph{Toeplitz} matrix obeys $\rflat^{(P)}(T) \le \lceil(2n-2)/3\rceil$ ($0/16{,}384$ reach $6$ at $n=8$; $56.9\%$ $\le 4$), separating $\text{Circulant} \subset \text{Toeplitz} \subset \GL_n(\F_2)$.
+(2)~\textbf{Standardized S-Boxes:} circulant designs (SM4 $\rflat=3$; AES/ARIA $S_1$ $\rflat=4$) suffer Pad\'e collapse, whereas non-circulant standards (ARIA $S_2$, Camellia $s_1$--$s_4$, CLEFIA $S_1$) sit in the generic bulk.
+(3)~\textbf{3.0R Zero-Key-Guess Key Recovery:} unpeeled 2.0R/2.5R AES conjugates to a static map $G_c(u)$ (with decryption dual); inverting only the constant final linear layer on full 128-bit 3.0R AES exposes intersecting 2.5R M\"obius curves whose $0 \mapsto 0$ puncture oracle recovers $320/320$ bytes ($100.0\%$, $20/20$ independent 512-bit keys, \texttt{finalMC=0/1}, avg.\ $1{,}123$--$1{,}162$ CPs) with zero key guessing, yet drops to $0/320$ ($0.0\%$) on our 8-XOR non-circulant $S^*$ (matching all classical S-box metrics) or \texttt{AES-3bit} (matching all $\AGL_8(\F_2)$ metrics and subspace trails).
+(4)~\textbf{Perturbation Boundary \& Lean~4 Certification:} $0/2{,}016$ 1/2-bit perturbations of AES/SM4 reach $\rflat \ge 6$, whereas 3-bit flips reach $(6,5)$ and 2-bit double-affine layers eliminate all flat blocks $\ge 4$. Core proofs close in standalone Lean~4.36.0 (\texttt{J1}--\texttt{J22} + $\F_2^8$ rank-nullity, zero Mathlib, zero \texttt{sorry}, choice-free on boundary theorems) alongside Python~3 and C99 verifiers.
+
+\keywords{AES \and SM4 \and ARIA \and Camellia \and CLEFIA \and S-box \and cross-ratio \and \texorpdfstring{$\PGL_2$}{PGL2} \and circulant matrix \and Toeplitz matrix \and Pad\'e approximation \and Lean 4.}
+\end{abstract}
+
+\smallskip
+\noindent\textbf{Scope Note.} Our full 128-bit key-recovery attack targets 3.0-round AES with independent 512-bit round keys (zero key guessing, avg.\ $1{,}123\text{--}1{,}162$ chosen plaintexts, both with and without final \texttt{MixColumns}); pure unpeeled 3.0R single-byte counts without inverting the final linear layer sit at random noise ($+0.30\sigma$). None of these results improve upon state-of-the-art 4R low-data records (3--4 chosen plaintexts~\cite{Koelbl2026}) or 5--7R AES attacks, nor do they constitute a vulnerability against full-round AES or SM4. Their cryptanalytic significance is \emph{S-box affine-layer separation}: a full 128-bit 3.0R key-recovery attack whose success drops from $100\%$ on AES to $0\%$ on $\AGL_8(\F_2)$-equivalent non-circulant S-boxes---both $S^*$ (identical across all classical S-box metrics including $\mathrm{FP}=\mathrm{OFP}=0$ and $9/9$ polynomial terms) and \texttt{AES-3bit} (identical across all $\AGL_8(\F_2)$-invariant metrics and subspace trails).
+
+\ifeprint
+\smallskip
+\noindent\textbf{AI-Use Disclosure (IACR Generative AI Policy).} Human-authored work with AI assistance. The core research direction, structural framing (the additive--multiplicative contact locus and $\rflat$ invariant), and analytical decisions are the author's own. Large language models (Google Gemini, OpenAI GPT, and Anthropic Claude on early drafts) assisted with proof exposition, Python/C verification scripts, Lean~4 formalization, English editing, and independent error auditing. The author verified all mathematical proofs, computational outputs, and claims, and takes full responsibility for the content and presentation of this work. Artifacts are available at \url{\RepoURL}.
+\fi
+
+% =========================================================================
+\section{Introduction}
+\label{sec:intro}
+% =========================================================================
+
+Over a finite field $\GF(2^n) = \F_2[x]/(P(x))$, the multiplicative inverse mapping $\inv(x) = x^{2^n - 2}$ (with $0 \mapsto 0$) underpins AES~\cite{FIPS197}, SM4~\cite{GBT32907,ISO18033Amd1,RFC8998}, Camellia~\cite{RFC3713}, ARIA~\cite{RFC5794}, and CLEFIA~\cite{Shirai2007,RFC6114}, owing to Nyberg's theorem~\cite{Nyberg1993} on optimal differential uniformity ($\mathrm{DU}=4$), nonlinearity ($\mathrm{NL}=112$), and algebraic degree ($n-1=7$) at $n=8$. Combined with field addition and scalar multiplication alone, however, totalized inversion coincides off a finite pole set with the projective linear group $\PGL_2(\F_{2^n})$ (generated by $x \mapsto x^{-1}$ on $\mathbb{P}^1(\F_{2^n})$ together with $\F_{2^n}$-affine maps): any composition of such operations collapses off its finite pole set into a single fractional linear (M\"obius) map preserving all four-point cross-ratios identically. To disrupt this projective symmetry, designers compose $\inv$ with one or two invertible $\F_2$-affine layers $A(y) = M y \oplus c$~\cite{DaemenRijmen2002,CourtoisPieprzyk2002,Biryukov2003,CidMurphyRobshaw2006}.
+
+The prevailing intuition treats $\F_2$-linear mixing $M$ and $\GF(2^n)$-multiplicative scaling $M_\alpha$ as globally incompatible structures. Indeed, Zhang and Zhang~\cite{ZhangZhang2026} recently proved that the AES affine layer renders the transformed inversion map globally \emph{basis rigid}, eliminating all nontrivial linear self-symmetries. Yet global rigidity does not preclude \emph{local} algebraic tangency. For any fixed $\alpha \in \F_{2^n}^\times$, the kernel $K_\alpha := \ker(M - M_\alpha)$ defines an exact contact locus where additive $\F_2$-linearity and multiplicative $\GF(2^n)$-scaling coincide: on every intermediate coset $v \oplus K_\alpha$, the affine layer $A$ acts as an exact $\F_{2^n}$-affine map, so on the corresponding preimage leaf $X_v := \inv(v \oplus K_\alpha)$ (which, for AES and SM4, is never an $\F_2$-affine subspace; Theorem~\ref{thm:separation}), the S-box $A \circ \inv$ collapses locally to a M\"obius transformation preserving $100\%$ of off-pole four-point cross-ratios.
+
+This paper studies the maximal dimension $n - \rflat^{(P)}(M)$ of such $\PGL_2$-flat foliations across standardized S-boxes, proves that $\rflat$ is strictly separated from affine invariants and subspace trails, proves that not only binary \emph{circulant} layers ($\le \lfloor n/2 \rfloor$) but all binary \emph{Toeplitz} affine layers ($\le \lceil (2n-2)/3 \rceil$) are algebraically forced into Pad\'e collapse regardless of $P(x)$, leverages this local flatness together with the $0 \mapsto 0$ totalization puncture to mount a zero-key-guess full 128-bit key-recovery attack on 3.0-round AES (100\% on AES vs.\ 0\% on non-circulant $S^*$ and \texttt{AES-3bit}), and determines the exact minimal bit-flip perturbation cost needed to escape circulant Pad\'e collapse.
+
+\subsection{The Addition--Multiplication Boundary Perspective}
+\label{sec:amb-perspective}
+
+Our investigation is guided by three tightly coupled structural principles that connect all results in Sections~\ref{sec:prelim}--\ref{sec:lean} into a single picture:
+\begin{enumerate}
+  \item \textbf{Contact Surface between Addition and Multiplication (AMB).} In finite-field S-box design, additive $\F_2$-linearity ($M$) and multiplicative $\GF(2^n)$-structure ($\inv$ and $M_\alpha$) are neither independent nor merely complementary: they share an exact \emph{contact surface} $K_\alpha = \ker(M - M_\alpha)$. Measuring this surface directly reveals a three-tier Pad\'e hierarchy ($\text{Circulant} \subset \text{Toeplitz} \subset \GL_n(\F_2)$, Section~\ref{sec:circulant}), explains why standardized ciphers split cleanly along the circulant/non-circulant boundary (Section~\ref{sec:standards}), shows why triple Pad\'e foliations block all $2{,}016$ 2-bit perturbations of AES before collapsing sharply at 3 bits (Section~\ref{sec:design}), and establishes $(\rflat, \rflatG) \ge (6,5)$ as a zero-density-penalty sixth algebraic S-box design criterion independent of all classical $\AGL_n(\F_2)$ metrics.
+  \item \textbf{Static Relational Structure and the $0 \mapsto 0$ Puncture.} Much of classical symmetric cryptanalysis models security through sequential round-by-round evolution (differential/linear trails or progressive degree growth). Here, the governing laws emerge instead as direction-symmetric, \emph{static} relational invariants: encryption and decryption layers share identical flatness ($\rflat(M^{-1}) = \rflat(M)$, Proposition~\ref{prop:structural}), and unpeeled 2.0R/2.5R AES collapses onto a single key-independent static conjugacy $G_c(u)$ across all $255/256$ non-degenerate Round-1 keys (Theorem~\ref{thm:2r-pole}). Even the unique deviation of totalized inversion from $\PGL_2$---the additive-zero puncture $0 \mapsto 0$---acts as an algebraic zero-input oracle enabling 100\% zero-key-guess 128-bit key recovery on full 3.0R AES (Theorem~\ref{thm:3r-attack}).
+  \item \textbf{Finite Choice-Free Closure.} Cryptographic primitives live in finite fields $\GF(2^n)$, so exact laws on their additive--multiplicative contact surface require neither infinite set-theoretic machinery nor the Axiom of Choice (\texttt{Classical.\allowbreak choice}). Accordingly, our exhaustive 128-circulant classification, $4^d$-law band ratios, 2.0R/2.5R conjugacy, and all four minimal perturbation boundary proofs (\texttt{J19}--\texttt{J22}) close completely inside standalone finite Lean~4.36.0 with zero Mathlib imports and zero \texttt{Classical.\allowbreak choice} (Section~\ref{sec:lean}).
+\end{enumerate}
+
+\subsection{Related Work and Positioning}
+
+Our results intersect three active lines of symmetric cryptanalysis and algebraic S-box theory, with clear boundaries in each direction:
+\begin{itemize}
+  \item \textbf{Cross-Ratio Cryptanalysis (Bao et al.~\cite{Bao2026}).} Bao, Guo, List, and Wang formalized the cross-ratio property of $\inv$ and a 2D affine subspace solver after \emph{peeling} the outer S-box affine layer ($L^{-1} \circ \mathrm{SR}^{-1} \circ \mathrm{MC}^{-1}$), yielding improved 3R/4R distinguishers and an improved 7R AES-128 DS-MitM attack. Our work is orthogonal: rather than peeling $L^{-1}$, we quantify how much exact $\PGL_2$ flatness $L$ itself preserves ($\rflat(M), \rflatG(M)$), explain why circulants (AES, SM4) are algebraically forced into low $\rflat$ via Pad\'e collapse, and show that an unpeeled 2.0R/2.5R conjugacy survives intact on 1 active byte.
+  \item \textbf{Global Basis Rigidity (Zhang and Zhang~\cite{ZhangZhang2026}).} Zhang and Zhang proved that the AES linear layer renders transformed inversion globally basis rigid (trivial linear stabilizer) and that rigidity is generic in $\GL_n(\F_2)$. Our $\rflat$ invariant captures the complementary local phenomenon: even with trivial global stabilizer, a circulant $M$ retains large affine cosets $v \oplus K_\alpha$ (size $16$ in AES, $32$ in SM4) on which $M$ coincides identically with field multiplication $M_\alpha$.
+  \item \textbf{Subspace Trail and Low-Data Round-Reduced AES Cryptanalysis (Grassi et al.~\cite{GrassiRR2016}, R{\o}njom et al.~\cite{RonjomBH2017}, K\"olbl~\cite{Koelbl2026}).} Subspace trail cryptanalysis~\cite{GrassiRR2016} tracks inter-round propagation of byte- or column-aligned affine subspaces across the full 128-bit state, while recent low-data attacks such as polytopic sieving~\cite{Koelbl2026} achieve 4R AES key recovery with 3--4 chosen plaintexts and 5R with 10 plaintexts. Theorem~\ref{thm:separation} establishes a strict mathematical separation between $\rflat$ and both 1-S-box and inter-round subspace trails. Crucially, all classical 3R AES attacks (integral/Square, impossible differential, subspace trails, and peeled cross-ratio solvers~\cite{Bao2026}) are invariant under $\AGL_8(\F_2)$ changes of the S-box affine layer; by contrast, our zero-key-guess 3.0R full 128-bit curve-intersection attack (Theorem~\ref{thm:3r-attack}) achieves $100.0\%$ recovery ($320/320$ bytes across $20$ independent 512-bit keys) on official AES yet drops to $0.0\%$ ($0/320$ bytes) on non-circulant $S^*$ (matching all classical S-box metrics including $\mathrm{FP}=\mathrm{OFP}=0$ and $9/9$ polynomial terms) and \texttt{AES-3bit} (matching all $\AGL_8(\F_2)$-invariant metrics and subspace trails)---demonstrating concretely that circulant Pad\'e collapse creates a full-state 3.0R cryptanalytic vulnerability invisible to all classical S-box metrics.
+\end{itemize}
+
+\subsection{Summary of Contributions}
+
+\begin{enumerate}
+  \item \textbf{Structural Properties \& Separation from Subspace Trails (Section~\ref{sec:prelim}).} We prove duality invariance ($\rflat(M^{-1}) = \rflat(M)$, $\rflatG(M^{-1}) = \rflatG(M)$), scaling and semilinear bi-invariance (making $\rflat^{\Gamma,(P)}$ independent of the chosen affine factorization over any fixed field representation $\GF(2^n, P)$ for $n \ge 5$), the universal upper bound $\rflat(M) \le n-1$ with the Frobenius trap ($\rflat(\sigma)=n-1$ yet $\rflatG(\sigma)=0$), and rank-perturbation subadditivity (Proposition~\ref{prop:structural}). Theorem~\ref{thm:separation} proves strict separation from $\AGL_n(\F_2)$ invariants and subspace trails, with $0/48$ AES and $0/8$ SM4 flat-leaf preimages being $\F_2$-affine subspaces.
+  \item \textbf{Circulant Rank--Pad\'e Equivalence, $4^d$ Law \& Universal Toeplitz Collapse (Section~\ref{sec:circulant}).} Theorem~\ref{thm:rank-pade} proves $\rank_{\F_2}(C - M_\alpha)$ equals the minimal Pad\'e degree matching $C$ and $\alpha$ for every $n \ge 2$, irreducible $P(x)$, $C \in \Circ_n(\F_2)^\times$, and $\alpha \in \F_{2^n}^\times$, making $\rflat^{(P)}(C) = \dPade(C) \le \lfloor n/2 \rfloor$ pointwise independent of $P(x)$ (Theorem~\ref{thm:j11}). Theorem~\ref{thm:4d} proves $|\{C : \rflat^{(P)}(C) \le d\}| = 4^d$ for all $n = 2^m \ge 4$ and $0 \le d < n/2$, verified across all $66$ irreducibles ($n=4\dots 8$) with $0/128$ Frobenius improvements over \hex{11B} or \hex{1F5} (Proposition~\ref{prop:pgammal2}). Extending to shift-invariant matrices broadly, Theorem~\ref{thm:toeplitz} proves that every invertible $n\times n$ binary \emph{Toeplitz} matrix obeys $\rflat^{(P)}(T) \le n - \lfloor(n+2)/3\rfloor = \lceil(2n-2)/3\rceil$ (tight with $0$ violations across $n=4\dots 8$, $0/16{,}384$ reaching $6$ at $n=8$, and $56.9\%$ of non-circulant Toeplitz matrices collapsing to $\rflat \le 4$; Proposition~\ref{prop:toeplitz-audit}).
+  \item \textbf{Complete Standardized S-Box Audit \& Double-Affine Phase Transition (Section~\ref{sec:standards}).} Across all major $\GF(2^8)$-inversion standards, circulant layers drop to $\rflat = 3$ (SM4, leaf $32$, five consecutive zero columns in $A_{\mathrm{SM4}}^{-1} - \hex{FF}\cdot I$, random rarity $\le 2.19 \times 10^{-5}$) and $\rflat = 4$ (AES / ARIA $S_1$, three foliations of size $16$), whereas non-circulant standards---ARIA $S_2$, Camellia $s_1$--$s_4$, and CLEFIA $S_1$ (RFC 6114, 256/256 verified: $M_f, M_g$ both $\rflat = \rflatG = 5$, zero $\PGL_2$ blocks $\ge 4$, 1.0R CR $+0.86\sigma$)---sit in the generic bulk.
+  \item \textbf{2.5R Pole--Zero Factorization \& Full 128-Bit 3.0R Zero-Key-Guess Key Recovery (Section~\ref{sec:multiround}).} Theorem~\ref{thm:2r-pole} proves unpeeled 2.0R/2.5R AES conjugates to a single key-independent map $G_c(u)$ on $u \in \F_{2^8}^\times \setminus \{D^{-1}\}$ across all $255$ non-degenerate Round-1 keys (with symmetric decryption dual $G_{c_{\mathrm{dec}}}^{\mathrm{dec}}$). Theorem~\ref{thm:3r-attack} upgrades this to full 128-bit 3.0R AES with independent 512-bit round keys: inverting only the known constant final linear layer (0-bit key guessing) exposes intersecting 2.5R M\"obius curves $M_\mu$ whose $0 \mapsto 0$ totalization puncture identity $Y_b(D_{\mathrm{obs}}) = M_\mu(k_0)$ recovers $100.0\%$ ($320/320$ bytes, $20/20$ full 128-bit $rk_3$) on both \texttt{finalMC=0} (avg.\ $1{,}123.4$ CPs) and \texttt{finalMC=1} (avg.\ $1{,}161.8$ CPs), vs.\ $0/320$ ($0.0\%$) on $S^*$ and \texttt{AES-3bit}.
+  \item \textbf{Sharp Minimal Perturbation Boundary \& Sparse Non-Circulant Construction (Sections~\ref{sec:design}--\ref{sec:lean}).} Theorem~\ref{thm:min-nc} (\texttt{J19}--\texttt{J22}) proves that $0/2{,}016$ 1-bit or 2-bit perturbations of AES or SM4 reach $\rflat \ge 6$ (showing AES's triple Pad\'e foliation strictly obstructs the $4+2=6$ subadditivity bound), whereas 3-bit single-affine perturbations achieve $\rflat = 6, \rflatG = 5$ (eliminating 3.0R recovery and cutting leaf CR quadruples by $>47\times$ / $>145\times$) and 2-bit symmetric double-affine layers yield $0$ flat intersection blocks $\ge 4$ across all $(\alpha_1, \alpha_2)$. We also exhibit a sparse matrix $M^*$ ($8$ naive forward XORs, $19$ inverse XORs) achieving $\rflat=6, \rflatG=5$ and reducing 3.0R recovery to $0\%$. Core results are machine-checked in standalone Lean~4.36.0 (\texttt{J1}--\texttt{J22} plus $\F_2^8$ rank-nullity) alongside Python~3 and three C99 verifiers.
+\end{enumerate}
+
+% =========================================================================
+\section{Preliminaries, Structural Properties, and Separation from Subspace Trails}
+\label{sec:prelim}
+% =========================================================================
+
+Let $\F_{2^n} = \F_2[x]/(P(x))$ be represented in the polynomial basis $\{1, x, \dots, x^{n-1}\}$ for an irreducible polynomial $P(x) \in \F_2[x]$ of degree $n \ge 2$. Let $\sigma(z) = z^2$ denote the Frobenius automorphism generating $\mathrm{Gal}(\F_{2^n}/\F_2)$.
+
+\begin{definition}[Cross-Ratio and Projective Flatness]
+For four pairwise distinct elements $x_1, x_2, x_3, x_4 \in \F_{2^n}$, their cross-ratio is
+\[
+\CR(x_1, x_2; x_3, x_4) \;:=\; \frac{(x_1 \oplus x_3)(x_2 \oplus x_4)}{(x_1 \oplus x_4)(x_2 \oplus x_3)} \;\in\; \F_{2^n} \setminus \{0, 1\}.
+\]
+For any invertible $\F_2$-linear map $M \in \GL_n(\F_2)$, let $M_\alpha$ denote multiplication by $\alpha \in \F_{2^n}^\times$ modulo $P(x)$. Define the \emph{$\PGL_2$-flatness rank} and \emph{$\PGammaL_2$-flatness rank} of $M$ relative to $P(x)$ as
+\begin{align*}
+\rflat^{(P)}(M) &\;:=\; \min_{\alpha \in \F_{2^n}^\times} \rank_{\F_2}(M - M_\alpha), \\
+\rflat^{\Gamma,(P)}(M) &\;:=\; \min_{k \in \{0,\dots,n-1\},\;\alpha \in \F_{2^n}^\times} \rank_{\F_2}(M - M_\alpha \circ \sigma^k).
+\end{align*}
+\end{definition}
+
+\begin{proposition}[Flat-Coset Cross-Ratio Conservation~\texttt{J7, J8}]
+\label{prop:flat-coset}
+Let $A(y) = M y \oplus c$ be an $\F_2$-affine layer, let $\alpha \in \F_{2^n}^\times$ with contact subspace $K_\alpha := \ker(M - M_\alpha)$ of dimension $d = n - r$ ($r = \rank_{\F_2}(M - M_\alpha)$), and let $M_0 : \F_{2^n} \to \F_{2^n}$ be any map coinciding off its finite pole (if any) with a projective M\"obius transformation in $\PGL_2(\F_{2^n})$ (in particular, totalized inversion $M_0 = \inv$ off $x = 0$). On every coset $v \oplus K_\alpha$ ($2^d$ elements), $A(y) = \alpha y \oplus (M v \oplus c \oplus \alpha v)$ is an exact $\F_{2^n}$-affine map. Consequently, for every four distinct inputs $x_1, \dots, x_4$ avoiding the pole of $M_0$ whose images $M_0(x_i)$ lie in the same coset $v \oplus K_\alpha$,
+\[
+\CR\big(A(M_0(x_1)), A(M_0(x_2)); A(M_0(x_3)), A(M_0(x_4))\big) \;=\; \CR(x_1, x_2; x_3, x_4).
+\]
+Over all $2^r$ cosets, the fraction of ordered 4-tuples in $\F_{2^n}^4$ (with replacement) lying inside a single coset is identically $2^r (2^d)^4 / (2^n)^4 = 2^{-3r}$ (Lean~\texttt{J8}), while when $M_0$ has a finite pole (in particular, $M_0 = \inv$), the exact number of unordered distinct off-pole quadruples inside single cosets is $(2^r - 1)\binom{2^d}{4} + \binom{2^d - 1}{4}$ (and $2^r \binom{2^d}{4}$ when $M_0$ is affine).
+\end{proposition}
+
+\begin{proposition}[Duality, Bi-Invariance, Upper Bound, Frobenius Trap, and Perturbation Subadditivity]
+\label{prop:structural}
+For every $n \ge 2$, every irreducible polynomial $P(x)$ of degree $n$, and every $M \in \GL_n(\F_2)$:
+\begin{enumerate}
+  \item \textbf{Duality Invariance:} $\rflat^{(P)}(M^{-1}) = \rflat^{(P)}(M)$ and $\rflat^{\Gamma,(P)}(M^{-1}) = \rflat^{\Gamma,(P)}(M)$. In particular, encryption and decryption S-box linear layers always share identical projective flatness ranks.
+  \item \textbf{Scaling and Semilinear Bi-Invariance (Factorization Independence over Fixed $P$):} For all $\beta, \gamma \in \F_{2^n}^\times$ and $a, b \in \{0,\dots,n-1\}$,
+  \begin{align*}
+  \rflat^{(P)}(M_\beta \circ M \circ M_\gamma) &\;=\; \rflat^{(P)}(M), \\
+  \rflat^{\Gamma,(P)}(\sigma^a \circ M_\beta \circ M \circ M_\gamma \circ \sigma^b) &\;=\; \rflat^{\Gamma,(P)}(M).
+  \end{align*}
+  In particular, for any fixed field representation $\GF(2^n, P)$ with $n \ge 5$, because every two-sided $\AGL_n(\F_2)$ self-equivalence $A_1 \circ \inv_P = \inv_P \circ A_2$ is linear ($c_1 = c_2 = 0$) of the form $(M_\beta \circ \sigma^j,\, M_{\beta^{-1}} \circ \sigma^j)$~\cite{Biryukov2003,ZhangZhang2026}, $\rflat^{\Gamma,(P)}(M)$ (for single-affine $S = A \circ \inv_P$) and the ordered pair $(\rflat^{\Gamma,(P)}(M_{\mathrm{in}}),\, \rflat^{\Gamma,(P)}(M_{\mathrm{out}}))$ (for double-affine $S = A_{\mathrm{out}} \circ \inv_P \circ A_{\mathrm{in}}$) are intrinsic invariants of the permutation $S$ over $\GF(2^n, P)$, independent of the chosen affine factorization.
+  \item \textbf{Universal Upper Bound:} $\rflat^{(P)}(M) \le n - 1$, with equality if and only if the ratio map $x \mapsto M(x) \cdot x^{-1}$ is a bijection on $\F_{2^n}^\times$.
+  \item \textbf{Frobenius Trap:} The Frobenius map $\sigma(x) = x^2$ attains the global maximum $\rflat^{(P)}(\sigma) = n - 1$ (e.g., $\rflat = 7$ at $n = 8$), yet collapses to $\rflat^{\Gamma,(P)}(\sigma) = 0$.
+  \item \textbf{Rank-Perturbation Subadditivity:} For every additive perturbation $\Delta \in M_n(\F_2)$ with $M + \Delta \in \GL_n(\F_2)$,
+  \begin{align*}
+  \big|\rflat^{(P)}(M + \Delta) - \rflat^{(P)}(M)\big| &\;\le\; \rank_{\F_2}(\Delta), \\
+  \big|\rflat^{\Gamma,(P)}(M + \Delta) - \rflat^{\Gamma,(P)}(M)\big| &\;\le\; \rank_{\F_2}(\Delta).
+  \end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) For any $\alpha \in \F_{2^n}^\times$ and $k \in \{0,\dots,n-1\}$, since $\sigma^{-k} \circ M_{\alpha^{-1}} = M_{\alpha^{-2^{-k}}} \circ \sigma^{-k}$, factoring on the left by $-M_\alpha \circ \sigma^k$ and on the right by $M$ yields
+\[
+M - M_\alpha \circ \sigma^k \;=\; - (M_\alpha \circ \sigma^k) \big(M_{\alpha^{-2^{-k}}} \circ \sigma^{-k} - M^{-1}\big) M.
+\]
+Hence $\rank_{\F_2}(M - M_\alpha \circ \sigma^k) = \rank_{\F_2}(M^{-1} - M_{\alpha^{-2^{-k}}} \circ \sigma^{-k})$, yielding both identities upon minimizing over $\alpha$ ($k=0$) and $(\alpha, k)$.
+
+(2) Since $M_\beta$ and $M_\gamma$ are invertible and commute with $M_\alpha$, $M_\beta M M_\gamma - M_\alpha = M_\beta (M - M_{\beta^{-1}\alpha\gamma^{-1}}) M_\gamma$ has rank equal to $\rank(M - M_{\beta^{-1}\alpha\gamma^{-1}})$. Similarly, conjugating by $\sigma^a$ and $\sigma^b$ maps the set $\{M_\alpha \circ \sigma^k\}$ bijectively onto itself via $\sigma^{-a} M_\alpha \sigma^k \sigma^{-b} = M_{\sigma^{-a}(\alpha)} \circ \sigma^{k - a - b \bmod n}$, preserving the minimum rank $\rflat^{\Gamma,(P)}$. For affine-factorization independence over fixed $P(x)$, if $S = A_{\mathrm{out}} \circ \inv_P \circ A_{\mathrm{in}} = \tilde{A}_{\mathrm{out}} \circ \inv_P \circ \tilde{A}_{\mathrm{in}}$, then $(\tilde{A}_{\mathrm{out}}^{-1} A_{\mathrm{out}}) \circ \inv_P = \inv_P \circ (\tilde{A}_{\mathrm{in}} A_{\mathrm{in}}^{-1})$. For $n \ge 5$, every $\AGL_n(\F_2)$ self-equivalence of $\inv_P$ has zero translation constants (for even $n \ge 4$, the unique $\mathrm{DDT}=4$ input sets $\{0, a, \omega a, \omega^2 a\}$ intersect solely in $\{0\}$ across all $a \in \F_{2^n}^\times$, forcing $c_{\mathrm{in}} = 0$ and hence $c_{\mathrm{out}} = 0$; for general $n \ge 5$, see~\cite{Biryukov2003,ZhangZhang2026}) and takes the form $L_1 = M_\beta \circ \sigma^j$, $L_2 = M_{\beta^{-1}} \circ \sigma^j$. Thus the linear parts satisfy $\tilde{M}_{\mathrm{out}} = M_{\mathrm{out}} \circ L_1^{-1}$ and $\tilde{M}_{\mathrm{in}} = L_2 \circ M_{\mathrm{in}}$, preserving the ordered pair $(\rflat^{\Gamma,(P)}(M_{\mathrm{in}}),\, \rflat^{\Gamma,(P)}(M_{\mathrm{out}}))$ by the bi-invariance identity above (note that changing $P(x)$ conjugates $\inv_P$ by an $\F_2$-linear field isomorphism and can change $\rflat^{\Gamma,(P)}$, e.g.\ $S_{\mathrm{SM4}}$ moves from $(3,3)$ over \hex{1F5} to $(5,5)$ over \hex{11B}).
+
+(3) Setting $\alpha_0 := M(1) \in \F_{2^n}^\times$ gives $1 \in \ker(M - M_{\alpha_0})$, so $\rank_{\F_2}(M - M_{\alpha_0}) \le n - 1$. Equality holds iff $|\ker(M - M_\alpha)\setminus\{0\}| \le 1$ for every $\alpha \in \F_{2^n}^\times$, i.e., every fiber of $x \mapsto M(x) x^{-1}$ on $\F_{2^n}^\times$ has size $1$.
+
+(4) For $M = \sigma$, $\sigma(x) x^{-1} = x$ is bijective on $\F_{2^n}^\times$, so $\rflat^{(P)}(\sigma) = n - 1$ by (3), while $(k,\alpha)=(1,1)$ gives $\rank_{\F_2}(\sigma - M_1 \circ \sigma) = 0$.
+
+(5) By matrix rank subadditivity, for every $(k,\alpha)$, $\rank(M + \Delta - M_\alpha \sigma^k) \le \rank(M - M_\alpha \sigma^k) + \rank(\Delta)$. Taking the minimum over $\alpha$ (or $(k,\alpha)$) gives $\rflat(M+\Delta) \le \rflat(M) + \rank(\Delta)$; swapping $M$ and $M+\Delta$ gives the symmetric lower bound. \qed
+\end{proof}
+
+Proposition~\ref{prop:structural}(4) explains why maximizing $\rflat$ alone is insufficient for S-box design: $\sigma$ maximizes $\rflat$ while being trivially $\PGammaL_2$-flat ($\rflatG = 0$), making the joint pair $(\rflat, \rflatG)$ mathematically necessary.
+
+\begin{theorem}[Strict Separation from Affine Invariants and Subspace Trails]
+\label{thm:separation}
+Projective flatness $\rflat$ is strictly separated from $\AGL_n(\F_2)$ equivalence and from subspace trail cryptanalysis~\cite{GrassiRR2016}:
+\begin{enumerate}
+  \item \textbf{Invisibility under Affine Equivalence and Subspace Trails:} Let $S_1 = A_1 \circ \inv$ and $S_2 = A_2 \circ \inv$ be any two inversion S-boxes over $\GF(2^n)$ with $A_1, A_2 \in \AGL_n(\F_2)$. Because $S_2 = (A_2 \circ A_1^{-1}) \circ S_1$, $S_1$ and $S_2$ have identical differential uniformity, nonlinearity, algebraic degree, DDT/LAT spectra, and identical 1-S-box affine subspace transition distributions ($S_1(a \oplus U) = b \oplus V \iff S_2(a \oplus U) = b' \oplus V'$ with $\dim V' = \dim V$). Moreover, in any AES-like SPN whose linear layer preserves byte-aligned subspaces (diagonal, column, and mixed spaces of~\cite{GrassiRR2016}), every byte-aligned inter-round subspace trail depends only on the bijectivity of the S-box and is therefore identical for $S_1$ and $S_2$.
+  \item \textbf{Non-Affinity of Flat-Leaf Preimages:} For official AES (\hex{1F} over \hex{11B}), none of the $3 \times 16 = 48$ flat-leaf preimages $X_v = \inv(v \oplus K_\alpha)$ ($\alpha \in \{\hex{1F}, \hex{5F}, \hex{AE}\}$) is an $\F_2$-affine subspace of $\F_2^8$ ($0/48$). Likewise, for SM4's outer half (\hex{CB} over \hex{1F5}, $\alpha = \hex{35}$), none of the $8$ size-$32$ flat-leaf preimages is an $\F_2$-affine subspace ($0/8$).
+  \item \textbf{Strict Separation Witness:} Official $S_{\mathrm{AES}}$ and the sparse non-circulant S-box $S^*$ of Section~\ref{sec:design} satisfy (1) identically, yet separate strictly under $\rflat$ ($4$ vs.\ $6$), under unpeeled 2.0R/2.5R $G_c(u)$ clique spectra ($(11, 13, 14)$ vs.\ $(5, 5, 4)$), and under full 128-bit 3.0R zero-key-guess key recovery ($100.0\%$ [$320/320$ bytes] vs.\ $0.0\%$ [$0/320$ bytes]; Theorem~\ref{thm:3r-attack}).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Follows directly from $A_2 \circ A_1^{-1} \in \AGL_n(\F_2)$ preserving all affine subspaces and their dimensions, and from byte-aligned subspace trails~\cite{GrassiRR2016} requiring only bijective byte substitutions. (2) Exhaustively verified across all $48$ AES and $8$ SM4 flat-leaf preimages in \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py}. (3) Established by Sections~\ref{sec:standards}--\ref{sec:design} and Lean~\texttt{J17b, J18}. \qed
+\end{proof}
+
+\begin{proposition}[Exact $O(N^3)$ Exhaustive Cross-Ratio Counting \& Random Baseline]
+\label{prop:on3}
+For any bijection $S : \F_{2^n} \to \F_{2^n}$ ($N = 2^n$) and distinct $x_1, x_2, x_3, x_4 \in \F_{2^n}$,
+\begin{align*}
+\CR(S(x_1), S(x_2); S(x_3), S(x_4)) &= \CR(x_1, x_2; x_3, x_4) \\
+&\;\Longleftrightarrow\;
+g_{x_1,x_2}(x_3) = g_{x_1,x_2}(x_4),
+\end{align*}
+where $g_{x_1,x_2}(x) := \frac{(x \oplus x_1)(S(x) \oplus S(x_2))}{(x \oplus x_2)(S(x) \oplus S(x_1))} \in \F_{2^n}^\times$. Summing $\binom{\mathrm{cnt}(v)}{2}$ over all $\binom{N}{2}$ unordered pairs $\{x_1, x_2\}$ counts every matching unordered 4-tuple exactly $\binom{4}{2} = 6$ times, yielding the exact total across all $\binom{N}{4}$ quadruples in $O(N^3)$ time. For a uniform random bijection on $\F_{2^n}$, the exact expected count is
+\[
+\mathbb{E}_{\mathrm{rand}}[\#\CR] \;=\; \frac{\binom{N}{4}}{N - 2}.
+\]
+At $N = 256$, $\binom{256}{4} = 174{,}792{,}640$ and $\mathbb{E}_{\mathrm{rand}}[\#\CR] = 688{,}160$ (exact integer), with binomial standard deviation $\sigma_{\mathrm{binom}} = \sqrt{688{,}160 \cdot \frac{253}{254}} \approx 827.92$. Across $500$ uniform random 8-bit bijections (\texttt{cr\_exact\_engine.c}), we observe empirical mean $688{,}155.01$ and empirical standard deviation $\sigma_{\mathrm{emp}} = 831.80$ ($1.005\times \sigma_{\mathrm{binom}}$, range $[686{,}010,\, 690{,}127]$), confirming negligible covariance inflation from quadruple overlaps.
+\end{proposition}
+
+% =========================================================================
+\section{Universal Circulant and Toeplitz Pad\'e Collapse and Exact \texorpdfstring{$4^d$}{4^d} Enumeration}
+\label{sec:circulant}
+% =========================================================================
+
+Let $C \in \Circ_n(\F_2)^\times$ be an invertible $n\times n$ binary circulant matrix acting on $\F_2[x]_{<n}$ as $C(a) = c(x) a(x) \bmod (x^n + 1)$, and define its \emph{Pad\'e degree}
+\begin{align*}
+\dPade(C) \;:=\; \min\big\{\max(\deg p, \deg q) :\; & (p, q) \in \F_2[x]^2 \setminus \{(0,0)\}, \\
+& c(x) q(x) \equiv p(x) \pmod{x^n + 1}\big\}.
+\end{align*}
+
+\begin{theorem}[Universal All-$n$ Circulant Pad\'e Collapse~\texttt{J11}]
+\label{thm:j11}
+For every $n \ge 2$, every irreducible polynomial $P(x)$ of degree $n$, and every invertible binary circulant $C \in \Circ_n(\F_2)^\times$:
+\begin{enumerate}
+  \item $\rflat^{(P)}(C) \le \dPade(C) \le \lfloor n/2 \rfloor$, i.e., there exists $\alpha \in \F_{2^n}^\times$ with $\dim_{\F_2}\ker(C - M_\alpha) \ge \lceil n/2 \rceil$ (leaf size $\ge 2^{\lceil n/2 \rceil}$).
+  \item When $n = 2k$ is even, there exist at least $2^2 - 1 = 3$ pairwise distinct nonzero Pad\'e pairs $(p_i, q_i)$ with $\deg p_i, \deg q_i \le k$ and $C(q_i) = p_i$. In particular, whenever $\dPade(C) = k$ (the ceiling band, e.g.\ AES), all three pairs have pairwise distinct ratios $\alpha_i = p_i / q_i \bmod P(x)$, yielding at least three distinct minimizing foliations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $d = \lfloor n/2 \rfloor$. The $\F_2$-linear map $(p, q) \mapsto p(x) \oplus C(q)(x)$ maps pairs with $\deg p, \deg q \le d$ (domain size $2^{2d+2}$) into $\F_2^n$ (codomain size $2^n$). Since $2d + 2 \ge n + 1$, pigeonhole yields a nonzero kernel pair $(p, q)$ with $C(q) = p$; invertibility of $C$ forces $p \neq 0$ and $q \neq 0$. When $n = 2k$, $2^{2k+2} = 4 \cdot 2^n > 3 \cdot 2^n$, so 4-collision pigeonhole yields a fiber of size $\ge 4$ whose pairwise XORs with one representative give $3$ distinct nonzero pairs. If $\dPade(C) = k$, no two distinct pairs $(p_i, q_i), (p_j, q_j)$ of degree $\le k$ can satisfy $p_i q_j = p_j q_i$ in $\F_2[x]$ (otherwise their reduced coprime pair would have degree $< k$, contradicting $\dPade(C) = k$), and since $\deg(p_i q_j - p_j q_i) \le 2k = n$ with $\gcd(P(x), x^n+1) = 1$ (see Theorem~\ref{thm:rank-pade}), they yield pairwise distinct $\alpha_i = p_i / q_i \bmod P(x)$ (as $p_i q_j - p_j q_i$ is divisible by $x^n + 1$, so being divisible by $P(x)$ would force degree $\ge 2n > n$ and hence zero). For any such $(p, q)$, $\deg q \le d < n$ implies $q \not\equiv 0 \pmod{P(x)}$, so $\alpha := p/q \in \F_{2^n}^\times$ is well-defined. For every $b \in \F_2[x]_{< n - d}$, neither $q b$ nor $p b$ wraps modulo $x^n + 1$ or $P(x)$, giving $C(q b) = p b = M_\alpha(q b)$ on the $(n-d)$-dimensional subspace $\{q b : \deg b < n - d\}$. \qed
+\end{proof}
+
+The Pad\'e upper bound of Theorem~\ref{thm:j11} is in fact an exact identity for every individual scalar $\alpha \in \F_{2^n}^\times$, independent of the defining irreducible polynomial $P(x)$.
+
+\begin{theorem}[Exact All-$\alpha$ Rank--Pad\'e Equivalence \& Polynomial Independence]
+\label{thm:rank-pade}
+Let $n \ge 2$, let $P(x) \in \F_2[x]$ be any irreducible polynomial of degree $n$, let $C \in \Circ_n(\F_2)^\times$, and let $\alpha \in \F_{2^n}^\times$. Then
+\begin{align*}
+\rank_{\F_2}(C - M_\alpha) \;=\; \min\!\Big(\{n\} \cup \big\{&\max(\deg \tilde{p}, \deg \tilde{q}) :
+\tilde{q} \in \F_2[x]_{<n}\setminus\{0\}, \\
+&\tilde{p} = C(\tilde{q}),\; \tilde{p} \equiv \alpha \tilde{q} \pmod{P(x)}\big\}\Big).
+\end{align*}
+In particular, $\rflat^{(P)}(C) = \dPade(C)$ is pointwise independent of $P(x)$, and $\alpha$ attains $\rflat^{(P)}(C)$ if and only if $\alpha \equiv \tilde{p}/\tilde{q} \pmod{P(x)}$ for a nonzero Pad\'e pair of degree $\dPade(C)$.
+\end{theorem}
+
+\begin{proof}
+The inequality ($\le$) follows directly from the zero-wraparound subspace $\{\tilde{q} b : \deg b < n - D\}$ of dimension $n - D$, where $D = \max(\deg \tilde{p}, \deg \tilde{q})$.
+
+For the converse ($\ge$), let $r := \rank_{\F_2}(C - M_\alpha) < n$ and $K := \ker(C - M_\alpha) \subseteq \F_2[x]_{<n}$ ($\dim_{\F_2} K = n - r \ge 1$). For any $a_1, a_2 \in K$, since $C(a_i) = M_\alpha(a_i)$,
+\[
+a_1 C(a_2) - a_2 C(a_1) \equiv a_1(\alpha a_2) - a_2(\alpha a_1) = 0 \pmod{P(x)},
+\]
+and simultaneously
+\[
+a_1 C(a_2) - a_2 C(a_1) \equiv a_1(c a_2) - a_2(c a_1) = 0 \pmod{x^n + 1}.
+\]
+To see that $\gcd(P(x), x^n + 1) = 1$, write $n = 2^a n'$ with $n'$ odd, so $x^n + 1 = (x^{n'} + 1)^{2^a}$ in $\F_2[x]$. If $n' = 1$, the only irreducible factor of $x^n + 1$ is $x + 1$ (degree $1 < n$). If $n' > 1$, every irreducible factor $f(x) \mid x^{n'} + 1$ is either $x+1$ (degree $1$) or a factor of a cyclotomic polynomial $\Phi_e(x)$ for some $e \mid n'$, whose degree $\operatorname{ord}_e(2)$ divides $\varphi(e) \le \varphi(n') \le n' - 1 < n$. In every case, every irreducible factor of $x^n + 1$ has degree strictly less than $n$, whereas $P(x)$ is irreducible of degree $n \ge 2$, forcing $\gcd(P(x), x^n + 1) = 1$. Hence $P(x)(x^n + 1)$ (degree $2n$) divides $a_1 C(a_2) - a_2 C(a_1)$ (degree $\le 2n - 2$), forcing the exact polynomial identity $a_1 C(a_2) = a_2 C(a_1)$ in $\F_2[x]$ for all $a_1, a_2 \in K$.
+
+Fix any nonzero $a_0 \in K$ and write $C(a_0)/a_0 = p/q$ in lowest terms in the UFD $\F_2[x]$ ($\gcd(p,q)=1$, $d := \max(\deg p, \deg q)$). Then every $a \in K$ satisfies $a p = q C(a)$ identically in $\F_2[x]$, so $a = q b$ and $C(a) = p b$ for a unique $b \in \F_2[x]_{< n - d}$, and $p \equiv \alpha q \pmod{P(x)}$ (canceling $b_0 \not\equiv 0 \pmod{P(x)}$). Moreover, $q b \in K$ implies $b(c q - p) \equiv 0 \pmod{x^n + 1}$, i.e., $m(x) \mid b(x)$ where $m(x) := (x^n + 1)/\gcd(x^n + 1, c q - p)$. Thus $K \subseteq \{q m u : \deg u < n - d - \deg m\}$, forcing $n - r = \dim K \le n - d - \deg m$, i.e., $r \ge d + \deg m = \max(\deg(m p), \deg(m q))$. Setting $(\tilde{p}, \tilde{q}) := (m p, m q)$ gives $C(\tilde{q}) = \tilde{p}$, $\tilde{p} \equiv \alpha \tilde{q} \pmod{P(x)}$, and $\max(\deg \tilde{p}, \deg \tilde{q}) \le r$. \qed
+\end{proof}
+
+\begin{theorem}[Exact $4^d$ Enumeration Theorem for $n = 2^m$]
+\label{thm:4d}
+For every power of two $n = 2^m \ge 4$, every irreducible polynomial $P(x)$ of degree $n$, and every $0 \le d < n/2$,
+\[
+\big|\{C \in \Circ_n(\F_2)^\times : \rflat^{(P)}(C) \le d\}\big| \;=\; 4^d.
+\]
+Consequently, across all $2^{n-1}$ invertible $n\times n$ binary circulants (independently of $P(x)$):
+\begin{align*}
+\#\{\rflat = 0\} &= 1, \qquad \#\{\rflat = n/2\} = 4^{n/2 - 1}, \\
+\#\{\rflat = d\} &= 3\cdot 4^{d-1} \qquad (1 \le d < n/2).
+\end{align*}
+\end{theorem}
+
+\begin{proof}
+Under the degree-preserving substitution $y := x + 1$, $x^n + 1 = y^n$ (since $n = 2^m$), so $\Circ_n(\F_2)^\times \cong 1 + y\F_2[y]/(y^n)$. For $0 \le d < n/2$, compare $\mathcal{A}_d := \{(p, q) \in \F_2[y]^2 : \deg p, \deg q \le d,\; p(0)=q(0)=1\}$ ($|\mathcal{A}_d| = 2^d \cdot 2^d = 4^d$) with $\mathcal{B}_d := \{c \in 1 + y\F_2[y]/(y^n) : \dPade(c) \le d\}$. Partition both sets by reduced coprime pairs $(p_0, q_0)$ with $p_0(0)=q_0(0)=1$ and $k := \max(\deg p_0, \deg q_0) \le d$. In $\mathcal{A}_d$, the fiber $\{g\cdot(p_0, q_0) : g(0)=1, \deg g \le d - k\}$ has size $2^{d-k}$. In $\mathcal{B}_d$, any Pad\'e witness $(p, q) = y^t g_1 (p_0, q_0)$ ($g_1(0)=1, t \le d - k$) yields $c \equiv p_0/q_0 \pmod{y^{n-t}}$; maximizing $t = d - k$ gives the congruence class $\{c \bmod y^n : c \equiv p_0/q_0 \pmod{y^{n-(d-k)}}\}$ of size $2^{d-k}$. Fibers in $\mathcal{B}_d$ are disjoint because $c$ belonging to both $(p_0, q_0)$ (deg $k$) and $(p_0', q_0')$ (deg $k'$) implies $y^{n-\max(d-k, d-k')} \mid (p_0 q_0' - p_0' q_0)$, while $\deg(p_0 q_0' - p_0' q_0) \le k + k'$ and $(k + k') + \max(d - k, d - k') = d + \max(k, k') \le 2d < n$ (Lean~\texttt{J16}), forcing $p_0 q_0' = p_0' q_0$. Summing equal fiber sizes yields $|\mathcal{B}_d| = |\mathcal{A}_d| = 4^d$. \qed
+\end{proof}
+
+\begin{proposition}[Exhaustive Verification \& $\PGammaL_2$ Dominance~\texttt{J14, J15}]
+\label{prop:pgammal2}
+Machine verification confirms:
+\begin{enumerate}
+  \item For all $n \in \{4, 5, 6, 7, 8\}$ and all $3 + 6 + 9 + 18 + 30 = 66$ irreducible polynomials $P(x)$ (including all $30 \times 128 = 3{,}840$ pairs $(P, C)$ at $n=8$), $\rflat^{(P)}(C) = \dPade(C)$ holds with zero exceptions. For $n=8$, the polynomial-independent Pad\'e distribution is $\{0:1, 1:3, 2:12, 3:48, 4:64\}$ (kernel-certified in Lean~\texttt{J14}), and all $30$ irreducible polynomials match this distribution identically in \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py} (consistent with Theorem~\ref{thm:rank-pade}).
+  \item Over both $P_{\mathrm{AES}} = \hex{11B}$ and $P_{\mathrm{SM4}} = \hex{1F5}$, $0/128$ invertible $8\times 8$ circulants achieve a strictly smaller rank at any nontrivial Frobenius twist $k \in \{1,\dots,7\}$: $\rflatG(C) = \rflat(C)$ for all $128$ circulants. For official AES (\hex{1F}) and SM4 (\hex{CB}), exact all-$255$-$\alpha$ Rank--Pad\'e equality and $\rank(C - \alpha\cdot\sigma^k) \ge 5$ for all $k \in \{1,\dots,7\}$ are kernel-verified in Lean~\texttt{J15}.
+\end{enumerate}
+\end{proposition}
+
+\subsection{Universal All-\texorpdfstring{$n$}{n} Toeplitz Pad\'e Collapse and Block-Circulant Audit}
+\label{sec:toeplitz}
+
+A natural design question is whether Pad\'e collapse is restricted to circulants ($x^n+1$ wraparound) or extends to the neighboring class of shift-invariant \emph{Toeplitz} matrices ($T_{i,j} = t_{i-j}$, $2^{2n-1}$ matrices vs.\ $2^n$ circulants) and block-circulant hardware layers. We prove that Toeplitz matrices are likewise universally locked by a $P(x)$-independent Pad\'e ceiling, forming a clean three-tier structural hierarchy $\Circ_n(\F_2)^\times \subset \mathrm{Toep}_n(\F_2)^\times \subset \GL_n(\F_2)$.
+
+\begin{theorem}[Universal All-$n$ Toeplitz Pad\'e Collapse]
+\label{thm:toeplitz}
+For every $n \ge 2$, every irreducible polynomial $P(x) \in \F_2[x]$ of degree $n$, and every invertible $n \times n$ binary Toeplitz matrix $T \in \GL_n(\F_2)$ ($T_{i,j} = t_{i-j}$ for $0 \le i,j < n$),
+\[
+\rflat^{(P)}(T) \;\le\; n - \left\lfloor \frac{n + 2}{3} \right\rfloor \;=\; \left\lceil \frac{2n - 2}{3} \right\rceil.
+\]
+In particular, at $n = 8$, $\rflat^{(P)}(T) \le 5$ for every invertible binary Toeplitz matrix and every irreducible $P(x)$: not a single binary Toeplitz layer can attain the generic $\rflat = 6$ band.
+\end{theorem}
+
+\begin{proof}
+Encode the $2n-1$ diagonals of $T$ as $f(x) := \sum_{k=0}^{2n-2} t_{k-(n-1)} x^k \in \F_2[x]$. Set $s := \lfloor (n+2)/3 \rfloor$ and $d := n - s$, and consider all pairs $(p, q) \in \F_2[x]^2$ with $\deg p, \deg q \le d$ ($2d + 2 = 2n - 2s + 2$ coefficients) satisfying the $n + s - 1$ homogeneous $\F_2$-linear equations
+\[
+[x^m]\big(f(x) q(x) - x^{n-1} p(x)\big) \;=\; 0 \qquad \forall m \in \{n - s,\, n - s + 1,\, \dots,\, 2n - 2\}.
+\]
+Since $3s \le n + 2 \iff 2n - 2s + 2 > n + s - 1$, a nonzero solution $(p, q)$ exists. If $q = 0$, the equations on $m \in [n-1, 2n-2]$ force $p = 0$; if $p = 0$, those same equations give $T(q)_i = [x^{i+n-1}](f q) = 0$ for all $0 \le i < n$, contradicting invertibility of $T$ since $\deg q \le d < n$. Hence $p \neq 0$ and $q \neq 0$. For every $j \in \{0, \dots, s-1\}$ and $i \in \{0, \dots, n-1\}$, the shifted polynomials $x^j q$ and $x^j p$ have degree $\le d + s - 1 = n - 1$ (zero wraparound modulo $P(x)$), and $m := i + n - 1 - j$ ranges exactly over $[n - s, 2n - 2]$, yielding
+\[
+T(x^j q)_i \;=\; [x^{i+n-1-j}](f q) \;=\; [x^{i+n-1-j}](x^{n-1} p) \;=\; (x^j p)_i
+\]
+(noting that when $i < j$, both $(x^j p)_i$ and $[x^{i+n-1-j}](x^{n-1}p)$ vanish). Thus $T(q b) = p b = M_{p/q}(q b)$ identically on the $s$-dimensional subspace $\{q b : \deg b < s\} \subseteq \ker(T - M_{p/q})$ for $\alpha := p/q \in \F_{2^n}^\times$, giving $\rflat^{(P)}(T) \le n - s = \lceil (2n-2)/3 \rceil$. \qed
+\end{proof}
+
+\begin{proposition}[Exhaustive Toeplitz \& Block-Circulant Audit]
+\label{prop:toeplitz-audit}
+Exhaustive machine verification (\texttt{verify\_\allowbreak toeplitz\_\allowbreak and\_\allowbreak blocks.c}) confirms:
+\begin{enumerate}
+  \item \textbf{Tightness across $n = 4\dots 7$:} Across all $3+6+9+18 = 36$ irreducible polynomials and all $64, 256, 1{,}024, 4{,}096$ invertible binary Toeplitz matrices at $n = 4, 5, 6, 7$, Theorem~\ref{thm:toeplitz} holds with $0$ violations and exact tightness ($\max \rflat^{(P)}(T) = 2, 3, 4, 4$).
+  \item \textbf{Severe $n = 8$ Collapse ($16{,}384$ Invertible Toeplitz Matrices):} Over both \hex{11B} and \hex{1F5}, $0/16{,}384$ invertible $8\times 8$ Toeplitz matrices reach $\rflat \ge 6$. Among the $16{,}256$ \emph{non-circulant} invertible Toeplitz matrices, $(r_1,\dots,r_5) = (6,\allowbreak 66,\allowbreak 564,\allowbreak 8{,}619,\allowbreak 7{,}001)$ over \hex{11B} ($56.9\%$ at $\rflat \le 4$, $>50\times$ the $1.1\%$ random rate) and $(6,\allowbreak 66,\allowbreak 564,\allowbreak 8{,}664,\allowbreak 6{,}956)$ over \hex{1F5} ($57.2\%$ at $\rflat \le 4$, with identical polynomial-independent low-rank counts $r_1, r_2, r_3$ and $69.9\%$ pointwise agreement).
+  \item \textbf{Block-Circulant Concentration:} Across all $24{,}576$ invertible $8\times 8$ matrices formed as $2\times 2$ blocks of $4\times 4$ binary circulants over \hex{11B}, $(r_0,\dots,r_6) = (1, 9, 98, 932, 6{,}320, 16{,}994, 222)$ ($29.9\%$ at $\rflat \le 4$, and only $0.90\%$ reaching $\rflat = 6$ vs.\ $22.7\%$ in random $\GL_8(\F_2)$).
+\end{enumerate}
+\end{proposition}
+
+% =========================================================================
+\section{Standardized Modern S-Boxes and Double-Affine Phase Transition}
+\label{sec:standards}
+% =========================================================================
+
+By the $q$-binomial rank-counting formula in $M_8(\F_2)$, a uniform random $8\times 8$ matrix satisfies $\Pr[\rank(M - M_\alpha) = 3] = 8.60\times 10^{-8}$ for fixed $\alpha$ (union bound $\le 2.19 \times 10^{-5}$ over all $255$ scalars) and $\Pr[\rank(M - M_\alpha) = 4] = 4.41 \times 10^{-5}$ (union bound $\le 1.12 \times 10^{-2}$). Across $1{,}000$ seeded random invertible matrices in $\GL_8(\F_2)$ (\texttt{seed=20261212} in \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py}), we observe $\rflat = 3$: $0.0\%$, $\rflat = 4$: $1.1\%$, $\rflat = 5$: $76.2\%$, and $\rflat = 6$: $22.7\%$ (and $\rflatG = 4$: $8.4\%$, $\rflatG = 5$: $91.6\%$).
+
+\begin{table}[t]
+\centering
+\caption{Exact projective flatness across active standardized $\GF(2^8)$-inversion S-boxes vs.\ random $\GL_8(\F_2)$ ($N = 1{,}000$). All S-boxes are verified bit-for-bit against official standard tables (CLEFIA $S_1$: 256/256 bytes of RFC~6114 Table~2).}
+\label{tab:standards}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llcccp{3.55cm}@{}}
+\toprule
+\textbf{Standard} & \textbf{Layer (Field)} & \textbf{Circ.} & $\rflat/\rflatG$ & \textbf{Leaf} & \textbf{Minimizing $\alpha$ / Flat CR Blocks} \\
+\midrule
+\textbf{SM4} & $A_{\mathrm{SM4}}^{\pm 1}$ (\hex{1F5}) & \textbf{Yes} & \textbf{3 / 3} & \textbf{32} & \hex{35}/\hex{FF}; outer $283{,}185$; full $413$ (37 blks, max 8) \\
+\textbf{AES / ARIA $S_1$} & $\mathrm{Aff}^{\pm 1}$ (\hex{11B}) & \textbf{Yes} & \textbf{4 / 4} & \textbf{16} & \{\hex{1F},\hex{5F},\hex{AE}\}; full $85{,}995$ ($3\times 28{,}665$) \\
+\textbf{CLEFIA $S_1$} & $M_f,M_g$ (\hex{11D}) & No & $5,5 / 5,5$ & $8/8$ & $\PGL_2$: \textbf{0 blks $\ge 4$} (max 3); $\PGammaL_2$: 3 (max 4) \\
+\textbf{Camellia $s_1$} & $f,h$ ($\GF((2^4)^2)$) & No & $5,6 / 5,4$ & $8/4$ & $f$: \hex{23}; $\PGL_2$: \textbf{0 blks $\ge 4$} ($\PGammaL_2$: 3, max 5) \\
+\textbf{Camellia $s_{2\text{--}4}$} & 1-bit rot.\ $f,h$ & No & $5 / 5$ & $8$ & Generic random bulk \\
+\textbf{ARIA $S_2$} & $B, B\circ\sigma^3$ (\hex{11B}) & No & $6,5 / 5,5$ & $4/8$ & $B\circ\sigma^3$: \hex{FF}, $2{,}205$ matches (random bulk) \\
+\textbf{Random $\GL_8$} & $N=1{,}000$ & No & $5,6 / 5$ & $8/4$ & $\rflat=5$ ($76.2\%$), $6$ ($22.7\%$), $4$ ($1.1\%$), $\le 3$ ($0\%$); $\rflatG=5$ ($91.6\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{AES (FIPS-197,~\texttt{J9, J10, J14}).}
+The AES circulant (\texttt{col0} $= \hex{1F}$) sits at the optimal circulant ceiling $\rflat = 4$ with exact Pad\'e pairs $(\hex{1F}, \hex{01}) \mapsto \hex{1F}$, $(\hex{09}, \hex{18}) \mapsto \hex{AE}$, and $(\hex{16}, \hex{19}) \mapsto \hex{5F}$, partitioning the S-box three distinct ways into $16$ leaves of size $16$ ($85{,}995/85{,}995$ exhaustive off-pole CR matches). At $\alpha = \hex{1F}$, $\mathrm{Aff}_{\mathrm{lin}}(u) = \hex{1F}\cdot u$ identically on the entire lower nibble $u < 16$ (zero \hex{11B} wraparound), making all $16$ upper-nibble cosets exact $\PGL_2$-flat leaves.
+
+\paragraph{SM4 (GB/T 32907-2016 / ISO/IEC 18033-3 Amd 1,~\texttt{J12, J14}).}
+SM4~\cite{GBT32907,ISO18033Amd1} (deployed in TLS~1.3 via~\cite{RFC8998}) uses $S_{\mathrm{SM4}}(x) = A(\inv(A(x)))$ over $\GF(2^8, \hex{1F5})$ with circulant linear part $A_{\mathrm{SM4}}$ (\texttt{col0} $= \hex{CB}$ in LSB-first polynomial basis, matching the bit-reversal of the standard MSB-first \hex{D3}; $A_{\mathrm{SM4}}^{-1}$ \texttt{col0} $= \hex{85}$). Because $(x^3 + x + 1) \cdot c_{\mathrm{SM4}}(x) \equiv x \pmod{x^8+1}$ is a degree-3 Pad\'e relation, SM4 drops into the $37.5\%$ ($48/128$) $\rflat = 3$ band ($\alpha = \hex{35}$ for $A_{\mathrm{SM4}}$, $\alpha^{-1} = \hex{FF}$ for $A_{\mathrm{SM4}}^{-1}$, $|\ker| = 32$). Because $\hex{FF}\cdot x \equiv \hex{0B}$ (\texttt{00001011}) has $4$ leading zeros, left-shifting it $0\text{--}4$ times never wraps modulo \hex{1F5}, producing five consecutive zero columns in $A_{\mathrm{SM4}}^{-1} - \hex{FF}\cdot I$:
+\[
+[\hex{7A},\; \mathbf{0,\; 0,\; 0,\; 0,\; 0},\; \hex{F4},\; \hex{1D}],
+\]
+so $A_{\mathrm{SM4}}^{-1}(x) = \hex{FF}\cdot x$ identically on the entire 5-bit interior window $x \mathbin{\&} \hex{C1} = 0$ ($32$ bytes). On the outer half $A(\inv(u))$, all $283{,}185/283{,}185$ off-pole quadruples across its $8$ size-$32$ leaves preserve cross-ratios.
+
+\paragraph{CLEFIA $S_1$ (FSE 2007 / RFC 6114) and Non-Circulant Standards.}
+CLEFIA's inversion S-box $S_1(x) = g(\inv(f(x)))$ over $\GF(2^8, \hex{11D})$~\cite{Shirai2007,RFC6114} (verified bit-for-bit against all $256/256$ bytes of RFC~6114 Table~2 in \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py}) uses two sparse \emph{non-circulant} matrices: $M_f$ ($12$ naive XORs) and $M_g$ ($7$ naive XORs). Both achieve $\rflat = \rflatG = 5$ (zero Frobenius drop), yielding $0$ flat intersection blocks of size $\ge 4$ (max block $3$) across all optimal $\PGL_2$ pairs, only $3$ blocks of size $4$ across all $140$ optimal $\PGammaL_2$ pairs, and an exact 1.0R cross-ratio count of $688{,}868$ ($+0.86\sigma$, indistinguishable from random). Together with ARIA $S_2$ and Camellia $s_1$--$s_4$, every active non-circulant standardized inversion S-box cleanly escapes circulant Pad\'e collapse.
+
+\paragraph{Double-Affine Phase Transition (SM4 vs.\ Camellia $s_1$ / CLEFIA $S_1$).}
+For a double-affine S-box $S = A_{\mathrm{out}} \circ \inv \circ A_{\mathrm{in}}$ with leaf dimensions $(d_1, d_2) = (8 - \rflat(A_{\mathrm{in}}), 8 - \rflat(A_{\mathrm{out}}))$, intersecting input and output leaves across $\inv$ yields blocks of expected size $2^{d_1+d_2-8}$. Empirically in $\GF(2^8)$:
+\begin{itemize}
+  \item $(5,5)$ ($\mathbb{E} = 4.0$, $20$ random pairs, \texttt{seed=20261212}): mean max block $8.55$ (overall max $10$), mean $38.35$ blocks $\ge 4$ --- matching official SM4 (max $8$, $37$ blocks $\ge 4$, $413/413$ CR matches);
+  \item $(4,4)$ ($\mathbb{E} = 1.0$, $20$ pairs): mean max block $4.10$ (overall max $5$), mean $2.90$ blocks $\ge 4$;
+  \item $(4,3)$ ($\mathbb{E} = 0.5$, $20$ pairs): mean max $3.25$ (overall max $4$, mean $0.35$ blocks $\ge 4$) --- matching Camellia $s_1$ under $\PGammaL_2$ (where $h$ hits $k=2, d_2=4$ at \hex{C3}: across all optimal $\PGammaL_2$ pairs, $3$ blocks $\ge 4$, max $5$, $7/7$ $\PGammaL_2$ CR matches);
+  \item $(3,3)$ ($r_1+r_2=10$, $\rflat=5$, $\mathbb{E}=0.25$): across $500$ random subspace pairs, $21/500$ ($4.20\%$) still exhibit at least one block of size $\ge 4$ (max size $5$) --- matching CLEFIA $S_1$'s $3$ blocks of size $4$ across $140$ optimal $\PGammaL_2$ pairs;
+  \item $(2,2)$ ($r_1+r_2=12$, $\rflat=6$, $\mathbb{E}=0.0625$): across $2{,}000$ random subspace pairs, $0/2{,}000$ ($0.00\%$) exhibit any block of size $\ge 4$ (max size $3$).
+\end{itemize}
+Thus $\rflat=5$ suppresses size-$\ge 4$ flat blocks in $\approx 95.8\%$ of random double-affine pairs, while strictly eliminating them in generic random pairs requires $\rflat=6$ (though carefully chosen $\rflat=5$ pairs can still achieve zero blocks $\ge 4$ across all $(\alpha_1,\alpha_2)$, as proved in Theorem~\ref{thm:min-nc}(3)).
+
+% =========================================================================
+\section{Unpeeled Multi-Round Propagation, 2.5R Pole--Zero Factorization, and Full 128-Bit 3.0R Key Recovery}
+\label{sec:multiround}
+% =========================================================================
+
+We now examine how single-S-box projective flatness propagates through multiple rounds of AES \emph{without} peeling the S-box affine layer. Fix $15$ bytes of a 128-bit AES plaintext and vary a single active byte $x \in \GF(2^8)$ across all $2^8 = 256$ values. Because \texttt{AddRoundKey} ($x \mapsto x \oplus k_0$) and \texttt{MixColumns} on a single active byte ($v \mapsto c \cdot v \oplus \gamma$, $c \in \{\hex{01}, \hex{02}, \hex{03}\}$) are $\F_{2^8}$-affine (hence inside $\PGL_2(\F_{2^8})$), $1.5$ rounds preserve the entire Round-1 flat foliation intact. More remarkably, a key-independent $\PGL_2$-conjugacy survives \emph{full $2.0$ and $2.5$ rounds}.
+
+\begin{theorem}[Key-Invariant 2.0R/2.5R Pole--Zero Factorization~\texttt{J17a}]
+\label{thm:2r-pole}
+Consider 2-round AES on 1 active byte $x \in \F_{2^8}$ with unknown whitening key $k_0$, \texttt{MixColumns} scalar $c \in \{\hex{01}, \hex{02}, \hex{03}\}$, and unknown effective Round-1 constant $k_1$:
+\[
+S_2(x) \;=\; \mathrm{Aff}\!\Big(\inv\big(c \cdot \mathrm{Aff}(\inv(x \oplus k_0)) \oplus k_1\big)\Big),
+\]
+and its 2.5-round extension $F_{2.5}(x) := \inv(c_2 \cdot S_2(x) \oplus k_2)$ through Round-2 \texttt{MixColumns}, \texttt{AddRoundKey}, and Round-3 $\inv$. Let $D_{\mathrm{obs}} := k_0 \oplus S_{\mathrm{AES}}^{-1}(k_1 / c)$ be the unique input byte hitting the Round-2 inversion pole $0$, and assume $k_1 \neq c \cdot \hex{63}$ (all $255/256$ non-degenerate keys, so $D := D_{\mathrm{obs}} \oplus k_0 \neq 0$). Under the invertible M\"obius change of variable $u := (x \oplus k_0)^{-1} \oplus D^{-1}$, for every $x \notin \{k_0, D_{\mathrm{obs}}\}$:
+\begin{enumerate}
+  \item \textbf{Key-Independent Conjugacy:}
+  \[
+  S_2(x) = \underbrace{\mathrm{Aff}_{\mathrm{lin}}\!\big((c \cdot \mathrm{Aff}_{\mathrm{lin}}(u))^{-1}\big)}_{G_c(u)} \oplus \hex{63}.
+  \]
+  Thus, off the two finite punctures $\{k_0, D_{\mathrm{obs}}\}$, $S_2$ and $F_{2.5}$ are $\PGL_2$-conjugate to the single key-independent map $G_c(u) \oplus \hex{63}$ on the $254$-point image $u \in \F_{2^8}^\times \setminus \{D^{-1}\}$ (where the omitted parameter $u = D^{-1}$ corresponds to $x \oplus k_0 = \infty$).
+  \item \textbf{2.0R Shared M\"obius Pole:} Every level set $U_\mu := \{u \in \F_{2^8}^\times : u \cdot G_c(u) = \mu\}$ ($\mu \neq 0$ automatically since $\mathrm{Aff}_{\mathrm{lin}}$ is invertible) yields a M\"obius clique on $S_2(x)$ of exact size $|U_\mu|$ for every $\mu \neq \mu_* := D^{-1} G_c(D^{-1})$ and $|U_{\mu_*}| - 1$ for the unique $\mu = \mu_*$ containing the omitted point $u = D^{-1}$, satisfying
+  \[
+  S_2(x) \;=\; M_{\mu,2.0}(x) \;:=\; \hex{63} \oplus \frac{\mu \cdot D \cdot (x \oplus k_0)}{x \oplus D_{\mathrm{obs}}},
+  \]
+  whose unique M\"obius \textbf{pole} on $\mathbb{P}^1(\F_{2^8})$ is the exact secret key-dependent byte $x = D_{\mathrm{obs}}$.
+  \item \textbf{2.5R Shared M\"obius Zero (Pole--Zero Duality):} Under the Round-3 inversion $F_{2.5}(x) = (c_2 \cdot S_2(x) \oplus k_2)^{-1}$, off its Round-2.5 pole, every punctured clique $U_\mu \setminus \{D^{-1}\}$ satisfies
+  \[
+  F_{2.5}(x) \;=\; M_{\mu,2.5}(x) \;:=\; \frac{x \oplus D_{\mathrm{obs}}}{(c_2 \cdot \hex{63} \oplus k_2)(x \oplus D_{\mathrm{obs}}) \oplus c_2 \mu D (x \oplus k_0)},
+  \]
+  whose unique fitted M\"obius \textbf{zero} ($M_{\mu,2.5}(x) = 0$ on $\mathbb{P}^1(\F_{2^8})$) is simultaneously pinned to the exact same secret byte $x = D_{\mathrm{obs}}$ for all $\mu$ and all Round-2 keys $k_2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Since $c \cdot S_{\mathrm{AES}}(D) \oplus k_1 = 0$ and $\mathrm{Aff}(y) = \mathrm{Aff}_{\mathrm{lin}}(y) \oplus \hex{63}$, writing $x' = x \oplus k_0$ gives $c \cdot \mathrm{Aff}((x')^{-1}) \oplus k_1 = c \cdot \mathrm{Aff}_{\mathrm{lin}}((x')^{-1} \oplus D^{-1}) = c \cdot \mathrm{Aff}_{\mathrm{lin}}(u)$, proving (1). Because $u^{-1} = \frac{D \cdot x'}{x' \oplus D}$, the condition $G_c(u) = \mu u^{-1}$ is equivalent to $S_2(x) = \hex{63} \oplus \frac{\mu D x'}{x' \oplus D}$, proving (2). Substituting (2) into $c_2 S_2(x) \oplus k_2$ and clearing the common denominator $x' \oplus D = x \oplus D_{\mathrm{obs}}$ yields (3) (note that the denominator at $x = D_{\mathrm{obs}}$ evaluates to $c_2 \mu D^2 \neq 0$, so $x \oplus D_{\mathrm{obs}}$ never cancels); all three steps are machine-checked over arbitrary characteristic-2 fields in Lean~\texttt{J17a}. \qed
+\end{proof}
+
+\paragraph{Deterministic Secret-$D_{\mathrm{obs}}$ Recovery from 256 Chosen Plaintexts.}
+Computing the key-independent clique spectrum $\max_\mu |U_\mu|$ of $G_c(u)$ (Lean~\texttt{J17b}) yields:
+\begin{itemize}
+  \item \textbf{Official AES (\hex{1F}, $\rflat=4$):} maximal clique sizes are $14$ ($\mu=\hex{98}$) for $c=\hex{03}$; $13$ ($\mu=\hex{D4}$), $12$ ($\mu=\hex{88}$), and $10$ ($\mu=\hex{5B}$) for $c=\hex{02}$; and $11$ ($\mu=\hex{D2}$) for $c=\hex{01}$.
+    \begin{itemize}
+      \item At \textbf{2.0 rounds} ($c=\hex{02}$), voting over fitted M\"obius poles of maximal cliques $\ge 11$ weighted by $\binom{|cl|}{4}$ recovers $D_{\mathrm{obs}}$ as the unique Top-1 candidate across \emph{all} $255$ non-degenerate Round-1 keys: accounting for the single omitted point $u = D^{-1}$ in Theorem~\ref{thm:2r-pole}, the exact voting weight on $D_{\mathrm{obs}}$ takes only three values across all $255$ keys---$\binom{13}{4}+\binom{12}{4} = 1{,}210$ ($230/255$ keys), $\binom{13}{4}+\binom{11}{4} = 1{,}045$ ($12/255$ keys with $D^{-1}\in U_{\hex{88}}$), or $\binom{12}{4}+\binom{12}{4} = 990$ ($13/255$ keys with $D^{-1}\in U_{\hex{D4}}$)---always strictly exceeding the runner-up (all $255$ keys certified and $8/8$ end-to-end 256-CP keys including both worst-case classes verified in \texttt{verify\_\allowbreak multiround\_\allowbreak recovery.py}). The slight key-to-key spread of exact 2.0R cross-ratio counts in Table~\ref{tab:multiround} ($[694{,}700\text{--}695{,}063]$, $\pm 0.03\%$) arises precisely from which level set loses $u = D^{-1}$ together with the two totalized punctures $\{k_0, D_{\mathrm{obs}}\}$.
+      \item At \textbf{2.5 rounds} ($c_1=\hex{02}, c_2=\hex{03}$), voting over fitted M\"obius zeros ($x_{\mathrm{zero}} = B/A$ for $M_{\mu,2.5}(x) = (Ax\oplus B)/(x\oplus P)$) of maximal cliques $\ge 10$ recovers $D_{\mathrm{obs}}$ as the unique Top-1 candidate across all non-degenerate $(k_1, k_2)$ pairs: even under the simultaneous double puncture of $u = D^{-1}$ and the Round-2.5 pole across all $255 \times 256$ configurations, the voting weight on $D_{\mathrm{obs}}$ ranges from $1{,}420$ down to a proven worst-case minimum of $990$ (e.g.\ $D^{-1} \in U_{\hex{D4}}$ and the Round-2.5 pole inside $U_{\hex{5B}}$) and up to $2{,}046$ when the Round-2.5 pole coincides with $D_{\mathrm{obs}}$, always strictly dominating the runner-up (verified on $8/8$ pairs including worst-case double-puncture classes).
+    \end{itemize}
+  \item \textbf{Non-Circulant Replacements ($\rflat=6$):} replacing only AES's circulant \hex{1F} by ARIA $S_2$'s $B$ (\texttt{AES-NC}), our 8-XOR matrix $M^*$ ($S^*$), or our 3-bit perturbed circulant (\texttt{AES-3bit}) collapses $\max_\mu |U_\mu|$ to random noise ($(4,5,6)$, $(5,5,4)$, and $(5,5,5)$, respectively), yielding $0/8$ recovery at both 2.0R and 2.5R.
+\end{itemize}
+
+Table~\ref{tab:multiround} records exact exhaustive cross-ratio counts across $1.0$ to $3.0$ rounds via \texttt{cr\_exact\_engine.c}. At 3.0 rounds without inverting the final linear layer, applying Round-3 $\mathrm{Aff}$ to $F_{2.5}$ collapses the bijective single-byte map $S_3$ to random noise ($-0.21\sigma$ on key pair $(\hex{91},\hex{C3})$, $+0.30\sigma$ mean of $6$ key pairs; full 128-bit byte 0 at $-0.70\sigma$), although isolated exact 4-point cross-ratio-preserving blocks still arise where a 2.5R clique intersects a Round-3 $\mathrm{Aff}$ leaf (e.g.\ size $4$ at $\alpha = \hex{AE}$). Remarkably, however, inverting \emph{only} the known key-independent constant final linear layer penetrates full 128-bit 3.0-round AES with \emph{zero} key guessing.
+
+\subsection{Full 128-Bit 3.0-Round Zero-Key-Guess Key Recovery via Curve Intersections and the \texorpdfstring{$0 \mapsto 0$}{0 -> 0} Puncture}
+\label{sec:3r-attack}
+
+\begin{theorem}[Full 128-Bit 3.0R Curve-Intersection \& Puncture Key Recovery]
+\label{thm:3r-attack}
+Consider full 128-bit 3.0-round AES with completely independent 512-bit round keys $(rk_0, rk_1, rk_2, rk_3)$ (either standard \texttt{finalMC=0} or \texttt{finalMC=1} with equivalent final key $\widetilde{rk}_3 := \mathrm{SR}^{-1}(\mathrm{MC}^{-1}(rk_3))$ if \texttt{finalMC=1}, else $\widetilde{rk}_3 := \mathrm{SR}^{-1}(rk_3)$). Fix $15$ plaintext bytes and vary byte $p = 4c$ ($c \in \{0,1,2,3\}$) across all $256$ values $x \in \F_{2^8}$, assuming the Round-1 effective constant $k_1$ in column $c$ is non-degenerate ($k_1 \neq c_1 \cdot \hex{63}$, i.e., $D := D_{\mathrm{obs}} \oplus k_0 \neq 0$, holding for $255/256$ keys and restored immediately from the $1/256$ degenerate case by toggling one passive byte on the same Round-1 diagonal, $(4c+5) \bmod 16$). Applying only the known constant linear inverse $\mathrm{Aff}_{\mathrm{lin}}^{-1} \circ \mathrm{SR}^{-1}$ (preceded by $\mathrm{MC}^{-1}$ if \texttt{finalMC=1}) to the 3.0R ciphertext $C(x)$---with \emph{zero} key guessing and leaving Round-1 and Round-2 S-box affine layers unpeeled---produces for each byte $b = 4c + r$ ($r \in \{0,1,2,3\}$, driven by Round-1 \texttt{MixColumns} scalar $c_1 = \hex{02}$), setting $a_b := c_{2,r}\cdot\hex{63} \oplus k_{2,\mathrm{eff},b}$:
+\begin{enumerate}
+  \item \textbf{Key-Shifted 2.5R Survival:} $Y_b(x) = F_{2.5}^{(b)}(x) \oplus \gamma_b$, with $\gamma_b := \mathrm{Aff}_{\mathrm{lin}}^{-1}(\widetilde{rk}_{3,b} \oplus \hex{63})$. By XOR-shift invariance of cross-ratios, all 2.5R M\"obius cliques $U_\mu \setminus \{D^{-1}\}$ survive identically on $Y_b(x)$ ($+9.06\sigma$ per byte in column $c$, and $+6.23\sigma, +4.13\sigma, +4.23\sigma$ in the remaining three columns).
+  \item \textbf{Shared 2D Curve Intersections (All $256/256$ Round-2 Keys):} Any two distinct fitted M\"obius curves $M_{\mu_1}(x) := M_{\mu_1,2.5}(x) \oplus \gamma_b$ and $M_{\mu_2}(x) := M_{\mu_2,2.5}(x) \oplus \gamma_b$ satisfy an exact dichotomy on $\mathbb{P}^1(\F_{2^8})$:
+  \begin{itemize}
+    \item If $a_b \neq 0$ ($255/256$ keys): $M_{\mu_1}$ and $M_{\mu_2}$ intersect at exactly two distinct finite points in $\F_{2^8}^2$:
+    \[
+    (x_1, y_1) = \big(D_{\mathrm{obs}},\, \gamma_b\big), \qquad
+    (x_2, y_2) = \big(k_0,\, \gamma_b \oplus a_b^{-1}\big),
+    \]
+    directly exposing $\widetilde{rk}_{3,b} = \mathrm{Aff}(\gamma_b)$, $k_0 = rk_{0,4c}$, $D_{\mathrm{obs}}$, and $k_{2,\mathrm{eff},b}$.
+    \item If $a_b = 0$ ($1/256$ keys): $M_\mu(x) = \gamma_b \oplus \frac{x \oplus D_{\mathrm{obs}}}{c_{2,r}\mu D(x \oplus k_0)}$, so $M_{\mu_1}$ and $M_{\mu_2}$ intersect at the \emph{unique} finite point $(D_{\mathrm{obs}}, \gamma_b) \in \F_{2^8}^2$ and share the projective pole $(k_0, \infty)$ (with $Y_b(D_{\mathrm{obs}}) = \gamma_b$ directly, requiring no orientation disambiguation).
+  \end{itemize}
+  \item \textbf{$0 \mapsto 0$ Totalization Puncture Oracle:} Because totalized inversion satisfies $\inv(0) = 0$, at $x = D_{\mathrm{obs}}$ the Round-2 S-box outputs $S_2(D_{\mathrm{obs}}) = \hex{63}$, so for every byte $b$ with $a_b \neq 0$ the exact observable identity
+  \[
+  Y_b(D_{\mathrm{obs}}) \;=\; \gamma_b \oplus a_b^{-1} \;=\; M_{\mu}(k_0)
+  \]
+  holds unconditionally. Conversely, the reversed identity $Y_b(k_0) = M_\mu(D_{\mathrm{obs}}) = \gamma_b$ holds \emph{if and only if} $k_{2,\mathrm{eff},b} = c_{2,r} S_2(k_0) = c_{2,r}(\hex{63} \oplus G_{c_1}(D^{-1}))$ (when $x = k_0$ hits the Round-3 $\inv(0)=0$ puncture). Thus across all four bytes of column $c$, the puncture test uniquely disambiguates $(D_{\mathrm{obs}}, k_0)$ whenever at least one byte avoids this single value (simultaneous 4-byte ambiguity has exact probability $2^{-32}$ for independent keys) and self-certifies whether column $c$ hit a $u = D^{-1}$ clique puncture (both resolvable by toggling passive byte $(4c+5) \bmod 16$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $\mathrm{Aff}^{-1}(z \oplus \widetilde{rk}_{3,b}) = \mathrm{Aff}_{\mathrm{lin}}^{-1}(z) \oplus \mathrm{Aff}_{\mathrm{lin}}^{-1}(\widetilde{rk}_{3,b} \oplus \hex{63})$, applying $\mathrm{Aff}_{\mathrm{lin}}^{-1}$ to $C_{\mathrm{preSR},b}(x) = \mathrm{Aff}(F_{2.5}^{(b)}(x)) \oplus \widetilde{rk}_{3,b}$ cancels $\mathrm{Aff}$ up to the constant shift $\gamma_b$. Cross-ratio invariance under $y \mapsto y \oplus \gamma_b$ preserves every 2.5R clique. (2) With $D \neq 0$ (Theorem~\ref{thm:2r-pole}), $M_{\mu,2.5}(x) = \frac{x \oplus D_{\mathrm{obs}}}{a_b(x \oplus D_{\mathrm{obs}}) \oplus c_{2,r}\mu D(x \oplus k_0)}$. Equating $M_{\mu_1}(x) = M_{\mu_2}(x)$ for $\mu_1 \neq \mu_2$ yields $(x \oplus D_{\mathrm{obs}})(x \oplus k_0) = 0$ on $\mathbb{P}^1(\F_{2^8})$. At $x = D_{\mathrm{obs}}$, the denominator is $c_{2,r}\mu D^2 \neq 0$, giving the finite intersection $(D_{\mathrm{obs}}, \gamma_b)$ in all cases. At $x = k_0$, the numerator is $D \neq 0$ and the denominator is $a_b D$: when $a_b \neq 0$ this gives the second finite intersection $(k_0, \gamma_b \oplus a_b^{-1})$ (distinct since $D_{\mathrm{obs}} \neq k_0$); when $a_b = 0$ the denominator vanishes, placing the second intersection at the shared projective pole $(k_0, \infty)$ while $F_{2.5}^{(b)}(D_{\mathrm{obs}}) = \inv(0) = 0$ gives $Y_b(D_{\mathrm{obs}}) = \gamma_b$. (3) At $x = D_{\mathrm{obs}}$, Round-2 inversion outputs $\inv(0) = 0$, so $S_2(D_{\mathrm{obs}}) = \hex{63}$ and $F_{2.5}^{(b)}(D_{\mathrm{obs}}) = \inv(a_b) = a_b^{-1}$ for $a_b \neq 0$, giving $Y_b(D_{\mathrm{obs}}) = \gamma_b \oplus a_b^{-1} = M_\mu(k_0)$. At $x = k_0$, Round-1 inversion outputs $\inv(0) = 0$, so Round-2 receives $c_1\cdot\hex{63} \oplus k_1 = c_1\cdot\mathrm{Aff}_{\mathrm{lin}}(D^{-1})$ and outputs $S_2(k_0) = \hex{63} \oplus G_{c_1}(D^{-1})$; thus $Y_b(k_0) = \gamma_b \iff F_{2.5}^{(b)}(k_0) = 0 \iff c_{2,r} S_2(k_0) \oplus k_{2,\mathrm{eff},b} = 0$, proving the exact equivalence. \qed
+\end{proof}
+
+Table~\ref{tab:3r-attack} reports end-to-end benchmarks of Theorem~\ref{thm:3r-attack} (\texttt{verify\_\allowbreak 3r\_\allowbreak full128\_\allowbreak attack.c}, zero key guessing, $\approx 0.4$\,s per key): across $20$ independent random 512-bit round-key tuples each for \texttt{finalMC=0} and \texttt{finalMC=1}, official AES yields $320/320$ bytes ($100.0\%$, $20/20$ full 128-bit $rk_3$ and $80/80$ $k_0$) in an average of $1{,}123.4$ and $1{,}161.8$ chosen plaintexts, respectively (for standard AES-128, inverting the key schedule from $rk_3$ immediately yields the entire 128-bit master key). Replacing only AES's circulant \hex{1F} by non-circulant $M^*$ or \texttt{AES-3bit} collapses recovery to $0/320$ bytes ($0.0\%$).
+
+\begin{table}[t]
+\centering
+\caption{Full 128-bit 3.0-round AES zero-key-guess curve-intersection key recovery across $20$ independent random 512-bit round-key tuples (\texttt{verify\_3r\_full128\_attack.c}). All three S-boxes share identical $\mathrm{DU}=4, \mathrm{NL}=112, \deg=7$, DDT/LAT spectra, and identical subspace trails ($S^*$ additionally matches $\mathrm{FP}=\mathrm{OFP}=0$ and $9/9$ polynomial terms).}
+\label{tab:3r-attack}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{3.0R Full 128-Bit Cipher (20 Random 512-Bit Keys)} & \textbf{Avg.\ CPs} & \textbf{Key Guess} & \textbf{$rk_3$ Bytes} & \textbf{Full 128b} & \textbf{$k_0$ Sample} \\
+\midrule
+\textbf{Official AES} (\hex{1F}, $\rflat=4$, \texttt{finalMC=0}) & $1{,}123.4$ & \textbf{0 bit} & \textbf{320/320 (100.0\%)} & \textbf{20/20} & \textbf{80/80} \\
+\textbf{Official AES} (\hex{1F}, $\rflat=4$, \texttt{finalMC=1}) & $1{,}161.8$ & \textbf{0 bit} & \textbf{320/320 (100.0\%)} & \textbf{20/20} & \textbf{80/80} \\
+Sparse Non-Circulant $S^*$ ($M^*$, $\rflat=6$, \texttt{finalMC=0}) & $2{,}045.0$ & 0 bit & 0/320 (0.0\%) & 0/20 & 0/80 \\
+3-Bit Perturbed \texttt{AES-3bit} ($\rflat=6$, \texttt{finalMC=0}) & $2{,}045.0$ & 0 bit & 0/320 (0.0\%) & 0/20 & 0/80 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Decryption Dual and 4.0-Round Byte Alignment.}
+By duality invariance (Proposition~\ref{prop:structural}(1)), $\mathrm{Aff}_{\mathrm{lin}}^{-1}$ (\texttt{col0} $= \hex{4A}$) retains $\rflat = 4$. Evaluating the decryption-direction conjugacy
+\[
+G_{c_{\mathrm{dec}}}^{\mathrm{dec}}(u) \;:=\; \mathrm{Aff}_{\mathrm{lin}}^{-1}\!\big((c_{\mathrm{dec}}\cdot\mathrm{Aff}_{\mathrm{lin}}^{-1}(u))^{-1}\big)
+\]
+over the \texttt{InvMixColumns} scalars (\texttt{verify\_\allowbreak 3r\_\allowbreak full128\_\allowbreak attack.c}) yields maximal cliques of size $14$ (\hex{0F}) and $10$ (\hex{4F}) at $c_{\mathrm{dec}}=\hex{0B}$; $(11, 11)$ at $\hex{0E}$; and $(10, 10)$ at $\hex{09}$ and $\hex{0D}$, giving symmetric chosen-ciphertext 3.0R structure. At 4.0 rounds, guessing one 32-bit shifted column of $rk_4$ peels Round~4 onto a single column of $\mathrm{MC}^{-1}(Z \oplus rk_3)$, where $Z$ denotes the post-Round-3-\texttt{MixColumns} state; applying $\mathrm{Aff}_{\mathrm{lin}}^{-1}$ exposes one shifted 2.5R byte from each of the four Round-2 columns (preserving the individual $+9.06\sigma$ [$c_1=\hex{02}$], $+6.23\sigma$ [$\hex{03}$], and $+4.13\sigma / +4.23\sigma$ [$\hex{01}$] 2.5R cliques, all sharing $k_0$), while Round-3 \texttt{ShiftRows} distributes the four shared-$D_{\mathrm{obs}}$ bytes of Theorem~\ref{thm:3r-attack}(3) across all four Round-4 columns. Leveraging these per-byte 2.5R distinguishers into a full 4.0R key-recovery algorithm is left as an open problem.
+
+\begin{table}[t]
+\centering
+\caption{Exact exhaustive cross-ratio counts over all $\binom{256}{4} = 174{,}792{,}640$ quadruples (\texttt{cr\_exact\_engine.c}) relative to $\mathbb{E}_{\mathrm{rand}} = 688{,}160.0$. Normalized excess is computed against $\sigma_{\mathrm{binom}} = 827.92$ (matching $\sigma_{\mathrm{emp}} = 831.80$ within $0.5\%$). For full 128-bit 3.0R AES (non-bijective byte map), counts are over all $170{,}267{,}642$ distinct-output quadruples ($\mathbb{E} = 670{,}345.0$).}
+\label{tab:multiround}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Target (1 Active Byte, 256 Chosen Plaintexts)} & \textbf{Exact CR Count} & \textbf{Excess vs.\ Exp.} & \textbf{Norm.\ Excess} \\
+\midrule
+1.0R AES (circulant \hex{1F}, $\rflat=4$) & $776{,}893.0$ & $+88{,}733.0$ & $+107.18\sigma$ \\
+1.5R AES (\texttt{SB}$\to$\texttt{MC(02)}$\to$\texttt{ARK}$\to\inv$, key A) & $775{,}408.0$ & $+87{,}248.0$ & $+105.38\sigma$ \\
+1.5R AES (\texttt{SB}$\to$\texttt{MC(03)}$\to$\texttt{ARK}$\to\inv$, key B) & $775{,}362.0$ & $+87{,}202.0$ & $+105.33\sigma$ \\
+2.0R AES ($c=\hex{02}$, mean of 6 keys, $[694{,}700\text{--}695{,}063]$) & $694{,}880.3$ & $+6{,}720.3$ & $+8.12\sigma$ \\
+2.0R AES ($c=\hex{03}$, $k_1=\hex{91}$) & $693{,}310.0$ & $+5{,}150.0$ & $+6.22\sigma$ \\
+2.0R AES ($c=\hex{01}$, $k_1=\hex{91}$) & $691{,}912.0$ & $+3{,}752.0$ & $+4.53\sigma$ \\
+2.5R AES ($c_1=\hex{02}, c_2=\hex{03}, k_1=\hex{91}, k_2=\hex{C3}$) & $694{,}930.0$ & $+6{,}770.0$ & $+8.18\sigma$ \\
+3.0R AES single-byte $S_3$ (2.5R + $\mathrm{Aff}$, mean of 6 pairs) & $688{,}404.3$ & $+244.3$ & $+0.30\sigma$ \\
+3.0R AES full 128-bit (byte 0, distinct-output quads) & $669{,}770.0$ & $-575.0$ & $-0.70\sigma$ \\
+\midrule
+1.0R / 2.0R \texttt{AES-NC} (ARIA $B$, $\rflat=6$, 6-key mean) & $685{,}363$ / $687{,}155.0$ & $-2{,}797$ / $-1{,}005.0$ & $-3.38\sigma$ / $-1.21\sigma$ \\
+1.0R / 2.0R Sparse $S^*$ ($M^*$, $\rflat=6$, 6-key mean) & $695{,}249$ / $687{,}762.2$ & $+7{,}089$ / $-397.8$ & $+8.56\sigma$ / $-0.48\sigma$ \\
+1.0R / 2.0R \texttt{AES-3bit} ($\rflat=6$, 6-key mean) & $710{,}187$ / $689{,}341.2$ & $+22{,}027$ / $+1{,}181.2$ & $+26.61\sigma$ / $+1.43\sigma$ \\
+1.0R SM4 outer half ($A\circ\inv$, $\rflat=3$) & $945{,}417.0$ & $+257{,}257.0$ & $+310.73\sigma$ \\
+1.0R / 2.0R SM4 FULL (double-affine, 6-key mean) & $689{,}262$ / $688{,}057.7$ & $+1{,}102$ / $-102.3$ & $+1.33\sigma$ / $-0.12\sigma$ \\
+1.0R CLEFIA $S_1$ (RFC 6114, double-affine non-circ.) & $688{,}868.0$ & $+708.0$ & $+0.86\sigma$ \\
+Random 8-bit Bijections (mean of 500 runs) & $688{,}155.0$ & $-5.0$ & $-0.01\sigma$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =========================================================================
+\section{Sharp Minimal Non-Circulant Perturbation Phase Transition and Sparse Optimal Layers}
+\label{sec:design}
+% =========================================================================
+
+Two natural design questions arise from circulant Pad\'e collapse: (i) what is the \emph{exact minimal bit-flip perturbation cost} to escape circulant collapse from AES or SM4? and (ii) does escaping circulant collapse require dense linear matrices or compromise classical S-box security metrics? We answer both sharply.
+
+\subsection{Exact 2-Bit Impossibility Ceiling and 3-Bit / Double-Affine Phase Transitions}
+
+By Proposition~\ref{prop:structural}(5) (rank-perturbation subadditivity), flipping $t$ matrix entries ($\rank(\Delta) \le t$) raises $\rflat$ by at most $t$. For SM4 ($\rflat = 3$), this immediately caps any 2-bit perturbation at $\rflat \le 5$. For AES ($\rflat = 4$), however, subadditivity permits $4 + 2 = 6$ in principle---yet exhaustive machine certification proves that \emph{not a single 2-bit perturbation reaches $6$}, because Theorem~\ref{thm:j11} forces three independent Pad\'e foliations $\{\hex{1F}, \hex{5F}, \hex{AE}\}$ that no rank-2 bit flip can lift simultaneously.
+
+\begin{theorem}[Minimal Non-Circulant Perturbation Boundary~\textup{\texttt{J19}--\texttt{J22}}]
+\label{thm:min-nc}
+For the official AES circulant $C_{\mathrm{AES}}$ (\hex{1F} over \hex{11B}) and SM4 circulant $C_{\mathrm{SM4}}$ (\hex{CB} over \hex{1F5}), where flipping entry $(j, b)$ toggles bit $b$ of column $j$:
+\begin{enumerate}
+  \item \textbf{1-Bit and 2-Bit Impossibility Ceiling} \textup{(\texttt{J19})}\textbf{:} Across all $64$ 1-bit perturbations and all $\binom{64}{2} = 2{,}016$ 2-bit perturbations of $C_{\mathrm{AES}}$ and $C_{\mathrm{SM4}}$, \emph{zero} ($0/2{,}016$) attain $\rflat \ge 6$. Specifically, every 2-bit perturbation of $C_{\mathrm{AES}}$ satisfies $\min_{\alpha \in \{\hex{1F},\hex{5F},\hex{AE}\}} \rank_{\F_2}(M - M_\alpha) \le 5$, and every 2-bit perturbation of $C_{\mathrm{SM4}}$ satisfies $\rank_{\F_2}(M - M_{\hex{35}}) \le 5$.
+  \item \textbf{3-Bit Single-Affine Phase Transition} \textup{(\texttt{J20, J22})}\textbf{:} Three bit flips suffice to cross the threshold: the invertible 3-bit witnesses
+  \begin{align*}
+  M_{\mathrm{AES}}^{(3)} &:= C_{\mathrm{AES}} \oplus \Delta_{[(0,1),(3,4),(5,6)]}, \\
+  M_{\mathrm{SM4}}^{(3)} &:= C_{\mathrm{SM4}} \oplus \Delta_{[(0,0),(2,6),(3,5)]}
+  \end{align*}
+  both achieve $\rflat = 6$ (max leaf size $4$) and $\rflatG = 5$, collapse 2.0R $G_c(u)$ cliques to $(5,5,5)$ and $(4,6,5)$ ($0/8$ recovery at 2.0R and 2.5R), and slash total all-$\alpha$ single-affine leaf cross-ratio 4-tuples $\sum_{\alpha \neq 0, d_\alpha \ge 2} 2^{8-d_\alpha}\binom{2^{d_\alpha}}{4}$ from $102{,}336 \to 2{,}176$ ($>47\times$, $97.9\%$ reduction) for AES and from $307{,}136 \to 2{,}112$ ($>145\times$, $99.3\%$ reduction) for SM4.
+  \item \textbf{2-Bit Symmetric Double-Affine Zero-Leakage} \textup{(\texttt{J21})}\textbf{:} For symmetric double-affine S-boxes $M \circ \inv \circ M$, two bit flips suffice: the invertible 2-bit witnesses
+  \begin{align*}
+  M_{\mathrm{AES}}^{(2)} &:= C_{\mathrm{AES}} \oplus \Delta_{[(0,0),(3,5)]}, \\
+  M_{\mathrm{SM4}}^{(2)} &:= C_{\mathrm{SM4}} \oplus \Delta_{[(0,0),(2,6)]}
+  \end{align*}
+  each attain $\rflat = \rflatG = 5$ individually, yet across \emph{all} $(\alpha_1, \alpha_2) \in (\F_{2^8}^\times)^2$, $M \circ \inv \circ M$ exhibits \emph{zero} flat-leaf intersection blocks of size $\ge 4$ (max block size $\le 3$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The $\rflat$ bounds, invertibility, leaf CR reduction counts, and exhaustive double-affine $\PGL_2$ zero-leakage claims (\texttt{J19}--\texttt{J22}) are kernel-certified in \texttt{TrackJ\_\allowbreak MinimalNonCirculantClosure.lean} (zero \texttt{Classical.choice}, zero \texttt{sorry}); the companion $\rflatG = 5$, 2.0R $G_c(u)$ clique, and 2.0R/2.5R $0/8$ recovery results are verified in \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py} and \texttt{verify\_\allowbreak multiround\_\allowbreak recovery.py}. For \texttt{J21}, any 4-element intersection of the inverted image $\inv\big(Mv \oplus M(\ker(M - M_{\alpha_1}))\big)$ with an outer coset $w \oplus \ker(M - M_{\alpha_2})$ yields four inverted points $z_i = \inv(y_i)$ ($i = 0,1,2,3$) whose three nonzero differences $d_i = z_i \oplus z_0$ lie in $\ker(M - M_{\alpha_2})$ and therefore share the identical quotient $M(d_i) \cdot d_i^{-1} = \alpha_2$; we certify the exact list of all $\alpha_1$ with $\rank(M - M_{\alpha_1}) \le 6$ (all higher-rank kernels have size $\le 2 < 4$, whose semantic equivalence with \texttt{f2RankBit} is proved in the standalone companion file \texttt{F2LinAlg8.lean} via \texttt{no\_\allowbreak four\_\allowbreak ker\_\allowbreak of\_\allowbreak rank\_\allowbreak ge\_\allowbreak 7}) and exhaustively rule out any 3-way quotient collision on $\inv(Mv \oplus M(\ker(M - M_{\alpha_1})))$ for every coset. \qed
+\end{proof}
+
+\subsection{Existence of Sparse Non-Circulant Layers with Maximal Projective Flatness}
+
+To confirm that escaping circulant Pad\'e collapse imposes no matrix-density penalty, we also exhibit an explicit sparse non-circulant matrix $M^* \in \GL_8(\F_2)$ over $\GF(2^8, \hex{11B})$ attaining $\rflat = 6$ and $\rflatG = 5$ (inherited by $(M^*)^{-1}$ via Proposition~\ref{prop:structural}(1)) while preserving every classical optimality criterion of AES:
+\begin{align*}
+[M^*(e_0), \dots, M^*(e_7)] &\;=\; [\hex{50},\; \hex{0C},\; \hex{81},\; \hex{02},\; \hex{04},\; \hex{A0},\; \hex{C2},\; \hex{31}], \\
+c^* &\;=\; \hex{0A}.
+\end{align*}
+Its forward output bits $y = M^* x$ have total Hamming weight $16$ ($8$ naive XORs across all $8$ output bits):
+\begin{align*}
+y_0 &= x_7 \oplus x_2, & y_1 &= x_6 \oplus x_3, & y_2 &= x_4 \oplus x_1, & y_3 &= x_1, \\
+y_4 &= x_7 \oplus x_0, & y_5 &= x_7 \oplus x_5, & y_6 &= x_6 \oplus x_0, & y_7 &= x_6 \oplus x_5 \oplus x_2.
+\end{align*}
+Its inverse $(M^*)^{-1}$ has column images $[\hex{E9},\allowbreak \hex{08},\allowbreak \hex{10},\allowbreak \hex{12},\allowbreak \hex{A4},\allowbreak \hex{CD},\allowbreak \hex{A5},\allowbreak \hex{ED}]$ ($19$ naive XORs vs.\ AES$^{-1}$'s $16$, i.e., $27$ vs.\ $48$ combined naive XORs).
+
+\begin{remark}[Implementation Scope]
+In hardware and software, S-box affine layers are rarely implemented via naive bit-matrix XOR counts; table lookups, tower-field decompositions, and circuit-minimization heuristics (e.g., Boyar--Peralta) determine real area and latency, and the nonlinear inversion dominates circuit cost. The matrix $M^*$ is therefore presented not as a claimed hardware replacement for AES, but as an explicit existence proof that escaping circulant Pad\'e collapse ($\rflat = 6$, $\rflatG = 5$, and elimination of 2.5R $G_c$ cliques) imposes no density penalty on the affine matrix itself.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Comparison of official FIPS-197 AES S-box vs.\ 3-bit perturbed \texttt{AES-3bit} ($M_{\mathrm{AES}}^{(3)}$) and sparse non-circulant $S^*(x) = M^*(\inv(x)) \oplus \hex{0A}$ over $\GF(2^8, \hex{11B})$ (Lean~\texttt{J18, J20, J22} + \texttt{cr\_exact\_engine.c}). All 2.0R CR excesses use the identical 6-key mean at $c = \hex{02}$.}
+\label{tab:mstar}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Property} & \textbf{Official AES (\hex{1F})} & \textbf{\texttt{AES-3bit} ($M_{\mathrm{AES}}^{(3)}$)} & \textbf{Sparse $S^*$ ($M^*$, \hex{0A})} \\
+\midrule
+Matrix sparsity (naive XORs: Enc / Dec) & $32$ / $16$ & $29$ / $22$ & \textbf{$8$ / $19$} \\
+Classical ($\mathrm{DU}$ / $\mathrm{NL}$ / deg / FP / OFP) & $4$ / $112$ / $7$ / $0$ / $0$ & $4$ / $112$ / $7$ / $0$ / $2$ & $4$ / $112$ / $7$ / $0$ / $0$ \\
+Univariate $\GF(2^8)$ poly nonzero terms & $9/9$ & $8/9$ ($\lambda_0=0$) & $9/9$ ($\lambda_0\dots\lambda_7$ + \hex{0A})$^\dagger$ \\
+$\rflat$ / $\rflatG$ (Forward \& Inverse, Prop.~\ref{prop:structural}) & $4$ / $4$ & \textbf{$6$ / $5$} & \textbf{$6$ / $5$} \\
+1.0R exact CR excess (vs.\ $688{,}160$) & $+88{,}733$ ($+107.2\sigma$) & $+22{,}027$ ($+26.6\sigma$) & $+7{,}089$ ($+8.56\sigma$) \\
+2.0R exact CR excess ($c=\hex{02}$, 6-key mean) & $+6{,}720.3$ ($+8.12\sigma$) & $+1{,}181.2$ ($+1.43\sigma$) & \textbf{$-397.8$ ($-0.48\sigma$)} \\
+2.0R $G_c(u)$ max clique ($c = 1, 2, 3$) & $(11, 13, 14)$ & \textbf{$(5, 5, 5)$} & \textbf{$(5, 5, 4)$} \\
+2.0R / 2.5R $D_{\mathrm{obs}}$ recovery (8 keys) & $8/8$ / $8/8$ & \textbf{$0/8$ / $0/8$} & \textbf{$0/8$ / $0/8$} \\
+\bottomrule
+\end{tabular}%
+}
+
+\smallskip
+\raggedright\scriptsize $^\dagger$ For $S^*(x) = \hex{0A} \oplus \sum_{i=0}^{7} \lambda_i x^{-2^i}$, $(\lambda_0,\dots,\lambda_7) = (\hex{FD},\hex{6D},\hex{9D},\hex{DD},\hex{11},\hex{E8},\hex{D6},\hex{AF})$.
+\end{table}
+
+% =========================================================================
+\section{Verification Artifacts and Certification Boundary}
+\label{sec:lean}
+% =========================================================================
+
+Because formal proof artifacts are only as trustworthy as the readability of their definitions and the clarity of their scope---and consistent with the finite choice-free closure principle of Section~\ref{sec:amb-perspective}---we keep our formalization minimal, zero-dependency, and explicit about the boundary between machine-checked Lean~4.36.0 statements and analytical/computational verification (Table~\ref{tab:cert}). Three standalone files compile cleanly in Lean~4.36.0 (pinned in \texttt{lean-toolchain}) with zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, and zero warnings:
+\begin{itemize}
+  \item \texttt{lean/\allowbreak TrackJ\_\allowbreak PGL2\_\allowbreak Phase\allowbreak Transition.lean}: nineteen core theorems (\texttt{J1}--\texttt{J18}), with zero \texttt{Classical.\allowbreak choice} on \texttt{J3}, \texttt{J8}, \texttt{J14}, \texttt{J16}, \texttt{J17a}, and \texttt{J17b} (the exhaustive 128-circulant classification, $4^d$-law band ratios, and 2.0R/2.5R conjugacy certificates).
+  \item \texttt{lean/\allowbreak TrackJ\_\allowbreak Minimal\allowbreak Non\allowbreak Circulant\allowbreak Closure.lean}: the four boundary theorems (\texttt{J19}--\texttt{J22}, zero \texttt{Classical.\allowbreak choice}).
+  \item \texttt{lean/\allowbreak F2LinAlg8.lean}: seven lemmas proving $\F_2$-linearity of \texttt{apply\allowbreak Cols8}/\allowbreak\texttt{mulAux} and constructive rank-nullity (\texttt{f2RankBit\_\allowbreak exists\_\allowbreak witnesses}, \texttt{no\_\allowbreak four\_\allowbreak ker\_\allowbreak of\_\allowbreak rank\_\allowbreak ge\_\allowbreak 7}), closing the semantic bridge between computational Gaussian rank \texttt{f2RankBit} and true kernel cardinality.
+\end{itemize}
+All finite exhaustive counts, Toeplitz and block-circulant sweeps, standardized S-box audits (including 256/256 CLEFIA $S_1$), separation checks, multi-round recovery checks (including 3.0R full 128-bit 100\% vs.\ 0\% key recovery and decryption dual), and $O(256^3)$ cross-ratio counts are reproduced end-to-end by zero-dependency Python~3 (\texttt{python3 -B -W error -O}, using non-elidable checks) and three C99 (\texttt{gcc -O3 -Wall -Wextra}) engines in \texttt{verification/}.
+
+\begin{table}[t]
+\centering
+\caption{Certification boundary between standalone Lean~4.36.0 proofs (\texttt{lean/}) and analytical proofs + zero-dependency Python/C99 verifiers (\texttt{verification/}).}
+\label{tab:cert}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}p{3.5cm}p{3.6cm}p{4.5cm}@{}}
+\toprule
+\textbf{Result / Theorem} & \textbf{Lean~4.36.0 Kernel} & \textbf{Analytical / Script Scope} \\
+\midrule
+$\PGL_2$ closure, 3-pt uniqueness, Frobenius break, flat-coset CR & \texttt{J1}--\texttt{J8} (all-field / all-$n$ + $\GF(2^8)$) & Pure Lean~4.36.0 kernel proofs (all-field / all-$n$) \\
+Duality, bi-invariance, Frobenius trap, Separation (Prop.~\ref{prop:structural}, Thm.~\ref{thm:separation}) & Analytical proofs in Section~\ref{sec:prelim} & \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py} ($0/48$ AES, $0/8$ SM4; $(7,0)$; $55/55$ duality; bi-invariance) \\
+All-$n$ Circulant \& Toeplitz Pad\'e Collapse (Thms.~\ref{thm:j11},~\ref{thm:toeplitz}, Prop.~\ref{prop:toeplitz-audit}) & \texttt{J11} (all-$n$ circulant); Thm.~\ref{thm:toeplitz} analytical (Section~\ref{sec:toeplitz}) & \texttt{verify\_\allowbreak toeplitz\_\allowbreak and\_\allowbreak blocks.c} ($n=4\dots 8$ all Toeplitz, $0/16{,}384 \ge 6$; $24{,}576$ block-circ.) \\
+All-$\alpha$ Rank--Pad\'e \& $P(x)$-Independence (Thm.~\ref{thm:rank-pade}) & \texttt{J15} (all $255$ $\alpha$ of AES \& SM4, $\PGammaL_2$ dominance) & General-$n$ UFD converse in Section~\ref{sec:circulant}; $0$ mismatches over all $66$ irreducibles ($n=4\dots 8$) \\
+Exact $4^d$ Enumeration \& $\PGammaL_2$ Dominance (Thm.~\ref{thm:4d}, Prop.~\ref{prop:pgammal2}) & \texttt{J14, J16} (zero \texttt{Classical.\allowbreak choice}) + \texttt{J15} (all 128 circulants, band ratios) & General-$n=2^m$ $y=x+1$ bijection in Section~\ref{sec:circulant}; $0/128$ Frobenius drops (\hex{11B}, \hex{1F5}) \\
+Standardized S-Boxes (AES, SM4, ARIA, Camellia, CLEFIA $S_1$) & \texttt{J9, J10, J12, J13} (AES/SM4/ARIA/Camellia) & \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py} (incl.\ 256/256 CLEFIA $S_1$, double-affine sweeps) \\
+2.0R/2.5R $G_c(u)$ \& Full 128b 3.0R Key Recovery (Thms.~\ref{thm:2r-pole},~\ref{thm:3r-attack}) & \texttt{J17a} (all char-2 fields), \texttt{J17b} (AES cliques, \texttt{[propext]}) & \texttt{verify\_\allowbreak multiround\_\allowbreak recovery.py}; \texttt{verify\_\allowbreak 3r\_\allowbreak full128\_\allowbreak attack.c} ($320/320$ vs.\ $0/320$, dec dual); \texttt{cr\_exact\_engine.c} \\
+Minimal Perturbation Boundary \& Sparse $M^*$ (Thm.~\ref{thm:min-nc}, Section~\ref{sec:design}) & \texttt{J18} ($M^*$); \texttt{J19}--\texttt{J22} (1/2/3-bit \& 2-bit DA, zero \texttt{Classical.choice}); \texttt{F2LinAlg8} & \texttt{verify\_\allowbreak algebra\_\allowbreak and\_\allowbreak standards.py}, \texttt{verify\_\allowbreak multiround\_\allowbreak recovery.py}, \texttt{cr\_exact\_engine.c} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =========================================================================
+\section{Conclusion and Open Problems}
+\label{sec:conclusion}
+% =========================================================================
+
+Viewed through the Addition--Multiplication Boundary (Section~\ref{sec:amb-perspective}), the algebraic anatomy of $\GF(2^n)$-inversion S-boxes snaps into sharp focus. Even when an outer affine layer enforces global basis rigidity, structured shift-invariant layers fall into a universal three-tier Pad\'e hierarchy independently of $P(x)$: binary circulants are locked below $\rflat(C) \le \lfloor n/2 \rfloor$ obeying an exact $4^d$ law (with zero Frobenius improvement across all $128$ circulants at $n=8$ over \hex{11B} and \hex{1F5}), binary Toeplitz matrices are universally locked below $\rflat(T) \le \lceil (2n-2)/3 \rceil$ ($0/16{,}384$ reaching $6$ at $n=8$, with $56.9\%$ of non-circulant Toeplitz matrices collapsing to $\rflat \le 4$), and $2\times 2$ block-circulants likewise concentrate below the generic bulk. The joint pair $(\rflat, \rflatG)$ is direction-symmetric under inversion ($M \leftrightarrow M^{-1}$), bi-invariant under field scaling (making $\rflat^{\Gamma,(P)}$ an affine-factorization-independent invariant over fixed $\GF(2^n, P)$ for $n \ge 5$), immune to the Frobenius trap $\rflat(\sigma)=n-1$, and strictly separated from all classical affine invariants and subspace trails.
+
+Across active standardized ciphers, circulant designs (AES at $\rflat=4$, SM4 at $\rflat=3$) sustain large exact flat foliations whereas non-circulant standards (ARIA $S_2$, Camellia $s_1$--$s_4$, CLEFIA $S_1$) reside in the generic bulk. Most sharply, AES's circulant Pad\'e collapse powers a zero-key-guess full 128-bit 3.0-round key-recovery attack via intersecting 2.5R M\"obius curves and the $0 \mapsto 0$ totalization puncture oracle ($320/320$ bytes [$100.0\%$] across $20$ independent 512-bit keys for both \texttt{finalMC=0} and \texttt{finalMC=1}), which collapses to $0/320$ ($0.0\%$) when AES's circulant is replaced by our 8-XOR matrix $M^*$ or 3-bit perturbed \texttt{AES-3bit}. Thus $(\rflat, \rflatG) \ge (6,5)$ (and avoidance of circulant/Toeplitz affine layers) provides a concrete, zero-density-penalty design criterion for future $\GF(2^n)$-inversion S-boxes.
+
+Open directions include: (i) leveraging the 32-bit Round-4 shifted-column per-byte 2.5R distinguishers into a complete 4.0R key-recovery algorithm, and combining our forward and decryption-dual 2.5R/3.0R structures with meet-in-the-middle / DS-MitM frameworks~\cite{Bao2026} to explore 5R--6R extensions; (ii) generalizing the $0 \mapsto 0$ totalization puncture oracle to other $\GF(2^n)$-inversion ciphers (e.g.\ 3GPP ZUC $S_1$ and arithmetization-oriented primitives); and (iii) mechanizing Theorem~\ref{thm:toeplitz}, the general-$n$ UFD converse of Theorem~\ref{thm:rank-pade}, the $n=2^m$ bijection of Theorem~\ref{thm:4d}, and Proposition~\ref{prop:structural} inside the same standalone choice-free Lean~4 framework.
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

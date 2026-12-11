@@ -1,0 +1,36 @@
+# Lean 4 build artifacts
+*.olean
+*.ilean
+*.trace
+.lake/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Compiled C binaries
+cr_exact_engine
+cr_exact_engine.exe
+verify_toeplitz
+verify_toeplitz.exe
+verify_toeplitz_and_blocks
+verify_toeplitz_and_blocks.exe
+verify_3r_attack
+verify_3r_attack.exe
+verify_3r_full128_attack
+verify_3r_full128_attack.exe
+*.o
+
+# LaTeX auxiliary files
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+
+# Local internal audit logs (never committed)
+audits/

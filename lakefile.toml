@@ -1,0 +1,15 @@
+name = "circulant-pade-collapse-pgl2"
+version = "1.0.0"
+defaultTargets = ["F2LinAlg8", "TrackJ_MinimalNonCirculantClosure", "TrackJ_PGL2_PhaseTransition"]
+
+[[lean_lib]]
+name = "F2LinAlg8"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "TrackJ_MinimalNonCirculantClosure"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "TrackJ_PGL2_PhaseTransition"
+srcDir = "lean"
